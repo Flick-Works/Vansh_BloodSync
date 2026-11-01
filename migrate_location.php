@@ -1,24 +1,7 @@
 <?php
 // Safe, Non-Destructive Database Migration for BloodSync Google Maps Integration
 
-$db_host = "localhost";
-$db_user = "root";
-$db_pass = "";
-$db_name = "blood_bank";
-
-$serverConn = new mysqli($db_host, $db_user, $db_pass);
-if ($serverConn->connect_error) {
-    die("Server connection failed: " . $serverConn->connect_error);
-}
-
-// Ensure blood_bank database exists
-$serverConn->query("CREATE DATABASE IF NOT EXISTS `$db_name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-$serverConn->close();
-
-$db = new mysqli($db_host, $db_user, $db_pass, $db_name);
-if ($db->connect_error) {
-    die("Database connection failed: " . $db->connect_error);
-}
+require_once __DIR__ . '/db.php';
 
 echo "<h3>BloodSync Database Migration — Location Fields</h3>\n";
 

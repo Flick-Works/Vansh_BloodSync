@@ -4,19 +4,28 @@ if (PHP_SAPI !== 'cli') {
     exit('Database initialization is available only from the command line.');
 }
 
-$serverConn = new mysqli("localhost", "root", "");
+require_once __DIR__ . '/config.php';
+
+$db_host = env('DB_HOST', 'localhost');
+$db_user = env('DB_USER', 'root');
+$db_pass = env('DB_PASS', '');
+$db_name = env('DB_NAME', 'blood_bank');
+$db_port = (int)env('DB_PORT', 3306);
+
+$serverConn = new mysqli($db_host, $db_user, $db_pass, "", $db_port);
 if ($serverConn->connect_error) {
     die("Connection failed: " . $serverConn->connect_error);
 }
-$serverConn->query("CREATE DATABASE IF NOT EXISTS blood_bank CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+$serverConn->query("CREATE DATABASE IF NOT EXISTS `$db_name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 $serverConn->close();
 
-$db = new mysqli("localhost", "root", "", "blood_bank");
+$db = new mysqli($db_host, $db_user, $db_pass, $db_name, $db_port);
 if ($db->connect_error) {
     die("Database connection failed: " . $db->connect_error);
 }
 
 // Drop existing tables
+$db->query("DROP TABLE IF EXISTS notifications");
 $db->query("DROP TABLE IF EXISTS donations");
 $db->query("DROP TABLE IF EXISTS requests");
 $db->query("DROP TABLE IF EXISTS inventory");

@@ -1,9 +1,6 @@
 <?php
 // Non-destructive migration for date of birth and age fields.
-$db = new mysqli("localhost", "root", "", "blood_bank");
-if ($db->connect_error) {
-    die("Database connection failed: " . $db->connect_error);
-}
+require_once __DIR__ . '/db.php';
 
 $tableCheck = $db->query("SHOW TABLES LIKE 'users'");
 if (!$tableCheck || $tableCheck->num_rows === 0) {

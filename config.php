@@ -20,8 +20,25 @@ if (file_exists($envFile)) {
     }
 }
 
+/**
+ * Universal environment variable loader with default fallback
+ */
+function env($key, $default = '') {
+    $val = getenv($key);
+    if ($val !== false && $val !== '') {
+        return $val;
+    }
+    if (isset($_ENV[$key]) && $_ENV[$key] !== '') {
+        return $_ENV[$key];
+    }
+    if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+        return $_SERVER[$key];
+    }
+    return $default;
+}
+
 // Google Maps API Key
-$apiKey = getenv('GOOGLE_MAPS_API_KEY') ?: ($_ENV['GOOGLE_MAPS_API_KEY'] ?? ($_SERVER['GOOGLE_MAPS_API_KEY'] ?? ''));
+$apiKey = env('GOOGLE_MAPS_API_KEY', '');
 define('GOOGLE_MAPS_API_KEY', $apiKey);
 
 function getGoogleMapsApiKey() {
@@ -34,8 +51,22 @@ function getGoogleMapsApiKey() {
  */
 function renderGoogleMapsScript($callback = 'initGoogleMaps') {
     $key = htmlspecialchars(getGoogleMapsApiKey());
-    $src = "https://maps.googleapis.com/maps/api/js?key={$key}&libraries=places&callback={$callback}";
+    $baseUrl = env('GOOGLE_MAPS_API_URL', 'https://maps.googleapis.com/maps/api/js');
+    $src = "{$baseUrl}?key={$key}&libraries=places&callback={$callback}";
     return "<script async defer src=\"{$src}\"></script>";
+}
+
+/**
+ * Generates external WhatsApp Click-to-Chat deep link
+ */
+function getWhatsAppUrl($phone, $message = '') {
+    $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
+    if (strlen($cleanPhone) === 10) {
+        $cleanPhone = '91' . $cleanPhone;
+    }
+    if (empty($cleanPhone)) return '#';
+    $baseUrl = env('WHATSAPP_BASE_URL', 'https://wa.me');
+    return "{$baseUrl}/{$cleanPhone}" . (!empty($message) ? '?text=' . urlencode($message) : '');
 }
 
 /**
@@ -52,16 +83,20 @@ function sendSmsNotification($phone, $message) {
         $tenDigit = $cleanPhone;
     }
 
-    $fast2smsKey = getenv('FAST2SMS_API_KEY') ?: ($_ENV['FAST2SMS_API_KEY'] ?? '');
+    $fast2smsKey = env('FAST2SMS_API_KEY', '');
+    $fast2smsUrl = env('FAST2SMS_API_URL', 'https://www.fast2sms.com/dev/bulkV2');
+    $fast2smsSender = env('FAST2SMS_SENDER_ID', 'TXTIND');
+    $fast2smsRoute = env('FAST2SMS_ROUTE', 'v3');
+
     if (!empty($fast2smsKey) && strlen($tenDigit) === 10) {
         $fields = [
-            "sender_id" => "TXTIND",
+            "sender_id" => $fast2smsSender,
             "message" => $message,
-            "route" => "v3",
+            "route" => $fast2smsRoute,
             "numbers" => $tenDigit
         ];
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, "https://www.fast2sms.com/dev/bulkV2");
+        curl_setopt($ch, CURLOPT_URL, $fast2smsUrl);
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -78,12 +113,14 @@ function sendSmsNotification($phone, $message) {
     }
 
     // Twilio Support
-    $twilioSid = getenv('TWILIO_SID') ?: ($_ENV['TWILIO_SID'] ?? '');
-    $twilioToken = getenv('TWILIO_TOKEN') ?: ($_ENV['TWILIO_TOKEN'] ?? '');
-    $twilioFrom = getenv('TWILIO_FROM') ?: ($_ENV['TWILIO_FROM'] ?? '');
+    $twilioSid = env('TWILIO_SID', '');
+    $twilioToken = env('TWILIO_TOKEN', '');
+    $twilioFrom = env('TWILIO_FROM', '');
+    $twilioBaseUrl = env('TWILIO_API_URL', 'https://api.twilio.com/2010-04-01/Accounts');
+
     if (!empty($twilioSid) && !empty($twilioToken) && !empty($twilioFrom)) {
         $toPhone = (strlen($cleanPhone) === 10) ? '+91' . $cleanPhone : '+' . $cleanPhone;
-        $url = "https://api.twilio.com/2010-04-01/Accounts/{$twilioSid}/Messages.json";
+        $url = "{$twilioBaseUrl}/{$twilioSid}/Messages.json";
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_USERPWD, "{$twilioSid}:{$twilioToken}");
@@ -110,13 +147,13 @@ function sendSmsNotification($phone, $message) {
  * or falls back cleanly to PHP mail() / local database logging.
  */
 function sendEmailNotification($to, $subject, $htmlBody, $replyTo = '') {
-    $smtpHost = getenv('SMTP_HOST') ?: ($_ENV['SMTP_HOST'] ?? '');
-    $smtpPort = (int)(getenv('SMTP_PORT') ?: ($_ENV['SMTP_PORT'] ?? 587));
-    $smtpUser = getenv('SMTP_USER') ?: ($_ENV['SMTP_USER'] ?? '');
-    $smtpPass = getenv('SMTP_PASS') ?: ($_ENV['SMTP_PASS'] ?? '');
-    $smtpSecure = getenv('SMTP_SECURE') ?: ($_ENV['SMTP_SECURE'] ?? ($smtpPort == 465 ? 'ssl' : 'tls'));
-    $fromEmail = getenv('SMTP_FROM') ?: ($_ENV['SMTP_FROM'] ?? 'no-reply@bloodsync.com');
-    $fromName = getenv('SMTP_FROM_NAME') ?: ($_ENV['SMTP_FROM_NAME'] ?? 'BloodSync Emergency Network');
+    $smtpHost = env('SMTP_HOST', '');
+    $smtpPort = (int)env('SMTP_PORT', 587);
+    $smtpUser = env('SMTP_USER', '');
+    $smtpPass = env('SMTP_PASS', '');
+    $smtpSecure = env('SMTP_SECURE', ($smtpPort == 465 ? 'ssl' : 'tls'));
+    $fromEmail = env('SMTP_FROM', 'no-reply@bloodsync.com');
+    $fromName = env('SMTP_FROM_NAME', 'BloodSync Emergency Network');
 
     // 1. Direct Authenticated SMTP if host is provided
     if (!empty($smtpHost)) {

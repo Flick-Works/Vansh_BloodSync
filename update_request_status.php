@@ -170,7 +170,7 @@ if ($status === 'completed') {
         $smsNotifStmt->bind_param("isssss", $id, $recipientName, $recipientPhone, $recipientEmail, $smsMessage, $smsStatus);
         $smsNotifStmt->execute();
 
-        $waUrl = !empty($cleanPhone) ? "https://wa.me/{$cleanPhone}?text=" . urlencode($smsMessage) : "";
+        $waUrl = getWhatsAppUrl($recipientPhone, $smsMessage);
 
         echo json_encode([
             'status' => 'success',
