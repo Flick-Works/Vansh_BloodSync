@@ -4,22 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register — BloodSync</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
     <style>
-        .auth-wrapper { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 64px); padding: 24px; }
-        .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; max-width: 440px; overflow: hidden; box-shadow: var(--shadow-lg); }
-        .auth-header { padding: 32px 32px 0; text-align: center; }
-        .auth-header h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+        .auth-wrapper { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 64px); padding: 48px 24px; background: radial-gradient(circle at 15% 20%, rgba(220, 38, 38, 0.08), transparent 32%), var(--bg); }
+        .auth-layout { width: min(100%, 980px); display: grid; grid-template-columns: minmax(0, 1fr) 440px; align-items: stretch; border: 1px solid var(--border); border-radius: 24px; overflow: hidden; background: var(--surface); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12); }
+        .auth-aside { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 680px; padding: 48px; color: white; overflow: hidden; background: radial-gradient(circle at 85% 12%, rgba(218, 183, 132, 0.3), transparent 34%), linear-gradient(145deg, #402b30, #7d3540 58%, #a34a53); }
+        .auth-aside::after { content: '🩸'; position: absolute; right: -24px; bottom: -38px; font-size: 13rem; line-height: 1; opacity: 0.12; transform: rotate(-14deg); }
+        .auth-aside-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
+        .auth-aside-brand span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 255, 255, 0.2); }
+        .auth-aside-copy { position: relative; z-index: 1; max-width: 330px; }
+        .auth-aside-copy h2 { margin: 0 0 16px; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.02; letter-spacing: -0.04em; }
+        .auth-aside-copy p { margin: 0; color: rgba(255, 255, 255, 0.82); line-height: 1.7; }
+        .auth-aside-note { position: relative; z-index: 1; display: flex; gap: 12px; align-items: center; color: rgba(255, 255, 255, 0.88); font-size: 0.85rem; }
+        .auth-aside-note strong { display: block; color: white; font-size: 1.1rem; }
+        .auth-card { width: 100%; background: var(--surface); }
+        .auth-header { padding: 44px 40px 24px; text-align: center; }
+        .auth-header h1 { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
         .auth-header p { color: var(--text-muted); font-size: 0.9rem; }
-        .auth-body { padding: 24px 32px 32px; }
-        .role-tabs { display: flex; border-bottom: 1px solid var(--border); }
-        .role-tab { flex: 1; padding: 14px; text-align: center; font-size: 0.85rem; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; color: var(--text-muted); transition: all 0.2s; background: none; border-top: none; border-left: none; border-right: none; }
-        .role-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .auth-body { padding: 0 40px 28px; }
+        .role-tabs { display: flex; margin: 0 40px 28px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+        .role-tab { flex: 1; padding: 10px 6px; border: 0; border-radius: 7px; text-align: center; font-size: 0.78rem; font-weight: 700; cursor: pointer; color: var(--text-muted); transition: all 0.2s; background: transparent; }
+        .role-tab.active { color: var(--primary); background: var(--surface); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
         .role-tab:hover { color: var(--text); }
-        .auth-footer { text-align: center; padding-bottom: 24px; font-size: 0.85rem; color: var(--text-muted); }
-        .auth-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .auth-body .btn { width: 100%; padding: 13px 16px; font-size: 0.95rem; box-shadow: 0 8px 18px rgba(220, 38, 38, 0.2); }
+        .auth-footer { text-align: center; padding: 0 40px 36px; font-size: 0.85rem; color: var(--text-muted); }
+        .auth-footer a { color: var(--primary); text-decoration: none; font-weight: 700; }
         .auth-footer a:hover { text-decoration: underline; }
+        .date-input-wrapper { position: relative; }
+        .date-input-wrapper .form-input { padding-right: 44px; }
+        .date-picker-toggle { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 1rem; }
+        .date-picker-toggle:hover { background: var(--surface-hover); color: var(--primary); }
+        .date-picker-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+        .age-preview { min-height: 18px; margin-top: 6px; color: var(--primary); font-size: 0.8rem; font-weight: 700; }
         .error-msg { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 16px; text-align: center; }
+        @media (max-width: 760px) { .auth-layout { grid-template-columns: 1fr; } .auth-aside { min-height: 260px; padding: 32px; } .auth-aside-copy h2 { font-size: 2rem; } .auth-aside-note { display: none; } }
+        @media (max-width: 480px) { .auth-wrapper { padding: 24px 16px; } .auth-header { padding: 32px 24px 20px; } .auth-body { padding: 0 24px 24px; } .role-tabs { margin-left: 24px; margin-right: 24px; } .auth-footer { padding-left: 24px; padding-right: 24px; } }
     </style>
 </head>
 <body>
@@ -31,7 +50,16 @@
     </nav>
 
     <div class="auth-wrapper">
-        <div class="auth-card animate-in">
+        <div class="auth-layout animate-in">
+            <aside class="auth-aside">
+                <div class="auth-aside-brand"><span>🩸</span> BloodSync</div>
+                <div class="auth-aside-copy">
+                    <h2>Join the people keeping care in motion.</h2>
+                    <p>Create your BloodSync account and become part of a connected community built around timely blood support.</p>
+                </div>
+                <div class="auth-aside-note"><strong>1 account</strong><span>One place to donate, request, and manage care.</span></div>
+            </aside>
+            <div class="auth-card">
             <div class="auth-header">
                 <h1>Create Account</h1>
                 <p>Join BloodSync and save lives</p>
@@ -44,20 +72,30 @@
             </div>
 
             <div class="auth-body">
-                <div id="error-box" style="display:none;" class="error-msg"></div>
+                <div id="error-box" style="display:none;" class="error-msg" role="alert"></div>
                 <form method="POST" action="register_handler.php">
                     <input type="hidden" name="role" id="roleField" value="user">
                     <div class="form-group">
                         <label class="form-label" id="nameLabel">Full Name</label>
-                        <input type="text" name="name" class="form-input" id="nameInput" placeholder="Enter your name" required>
+                        <input type="text" name="name" class="form-input" id="nameInput" placeholder="Enter your name" autocomplete="name" aria-label="Full name" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-input" placeholder="you@example.com" required>
+                        <input type="email" name="email" class="form-input" placeholder="you@example.com" autocomplete="email" aria-label="Email address" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Phone</label>
-                        <input type="text" name="phone" class="form-input" placeholder="e.g. +919876543210" required>
+                        <input type="tel" name="phone" id="phoneInput" class="form-input" placeholder="+91 9876543210" inputmode="tel" autocomplete="tel" aria-label="Phone number" required>
+                    </div>
+                    <div class="form-group" id="dateOfBirthGroup">
+                        <label class="form-label">Date of Birth</label>
+                        <div class="date-input-wrapper">
+                            <input type="text" id="dateOfBirth" class="form-input" placeholder="DD-MM-YYYY" inputmode="numeric" autocomplete="bday" maxlength="10" aria-label="Date of birth" aria-describedby="agePreview" required>
+                            <button type="button" class="date-picker-toggle" onclick="openDatePicker()" title="Choose date of birth">📅</button>
+                            <input type="date" id="datePickerInput" class="date-picker-native" tabindex="-1" aria-hidden="true">
+                        </div>
+                        <input type="hidden" name="date_of_birth" id="dateOfBirthValue">
+                        <div id="agePreview" class="age-preview" aria-live="polite"></div>
                     </div>
                     <div id="locationFields" style="display:none;">
                         <div class="form-group">
@@ -72,8 +110,14 @@
                     <div class="form-group">
                         <label class="form-label">Password</label>
                         <div class="password-wrapper">
-                            <input type="password" name="password" id="registerPassword" class="form-input" placeholder="Min 6 characters" minlength="6" required>
+                            <input type="password" name="password" id="registerPassword" class="form-input" placeholder="Min 6 characters" minlength="6" autocomplete="new-password" aria-label="Password" required>
                             <button type="button" class="password-toggle" onclick="togglePassword('registerPassword', this)" title="Toggle password visibility">👁️</button>
+                        </div>
+                        <div id="passwordFeedback" class="password-feedback" aria-live="polite">
+                            <div class="password-meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                            <span class="password-feedback-text">Use at least 6 characters.</span>
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary">Create Account</button>
@@ -83,12 +127,133 @@
             <div class="auth-footer">
                 Already have an account? <a href="login.html" id="loginLink">Sign In</a>
             </div>
+            </div>
         </div>
     </div>
 
     <script>
         const params = new URLSearchParams(window.location.search);
         const roleNames = { user: '👤 User', hospital: '🚑 Hospital', bank: '🏥 Blood Bank' };
+        const today = new Date();
+        const todayValue = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+        const dateOfBirthInput = document.getElementById('dateOfBirth');
+        const dateOfBirthValue = document.getElementById('dateOfBirthValue');
+        const datePickerInput = document.getElementById('datePickerInput');
+        const agePreview = document.getElementById('agePreview');
+        const passwordInput = document.getElementById('registerPassword');
+        const passwordFeedback = document.getElementById('passwordFeedback');
+        const phoneInput = document.getElementById('phoneInput');
+        const phonePrefix = '+91 ';
+        datePickerInput.max = todayValue;
+
+        function normalizePhone() {
+            const digits = phoneInput.value.replace(/\D/g, '');
+            const localNumber = digits.startsWith('91') ? digits.slice(2, 12) : digits.slice(0, 10);
+            phoneInput.value = phonePrefix + localNumber;
+        }
+
+        phoneInput.addEventListener('focus', () => {
+            if (!phoneInput.value) phoneInput.value = phonePrefix;
+            phoneInput.setSelectionRange(phoneInput.value.length, phoneInput.value.length);
+        });
+        phoneInput.addEventListener('input', normalizePhone);
+
+        function openDatePicker() {
+            datePickerInput.value = dateOfBirthValue.value;
+            if (datePickerInput.showPicker) datePickerInput.showPicker();
+            else datePickerInput.click();
+        }
+
+        datePickerInput.addEventListener('change', () => {
+            if (!datePickerInput.value) return;
+            const [year, month, day] = datePickerInput.value.split('-');
+            dateOfBirthInput.value = [day, month, year].join('-');
+            updateAgePreview();
+        });
+
+        function updateAgePreview() {
+            const dateParts = dateOfBirthInput.value.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+            if (!dateParts) {
+                dateOfBirthValue.value = '';
+                setDateFeedback(dateOfBirthInput.value ? 'Enter a complete date as DD-MM-YYYY.' : '', Boolean(dateOfBirthInput.value));
+                return;
+            }
+
+            const day = Number(dateParts[1]);
+            const month = Number(dateParts[2]);
+            const year = Number(dateParts[3]);
+            const birthDate = new Date(year, month - 1, day);
+            if (birthDate.getFullYear() !== year || birthDate.getMonth() !== month - 1 || birthDate.getDate() !== day || birthDate > today) {
+                dateOfBirthValue.value = '';
+                setDateFeedback('Enter a real date before today.', true);
+                return;
+            }
+
+            dateOfBirthValue.value = [year, String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const birthdayPassed = today.getMonth() > birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() >= birthDate.getDate());
+            if (!birthdayPassed) age--;
+            setDateFeedback(age >= 0 ? 'Age: ' + age : '', false);
+        }
+
+        function setDateFeedback(message, isError) {
+            dateOfBirthInput.setCustomValidity(isError ? message : '');
+            dateOfBirthInput.setAttribute('aria-invalid', isError ? 'true' : 'false');
+            agePreview.textContent = message;
+            agePreview.classList.toggle('is-error', isError);
+        }
+
+        function updatePasswordFeedback() {
+            const password = passwordInput.value;
+            const meter = passwordFeedback.querySelector('.password-meter');
+            let strength = 0;
+            let label = 'Use at least 6 characters.';
+
+            if (password.length > 0) {
+                strength = 1;
+                if (password.length >= 6) {
+                    label = 'Getting stronger';
+                    strength = 2;
+                    if (password.length >= 10) strength++;
+                    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+                    if (/\d|[^a-zA-Z0-9]/.test(password)) strength++;
+                    strength = Math.min(strength, 4);
+                    label = ['','Weak','Fair','Good','Strong'][strength];
+                } else {
+                    label = 'Keep going — use at least 6 characters.';
+                }
+            }
+
+            meter.setAttribute('aria-valuenow', String(strength));
+            passwordFeedback.dataset.strength = String(strength);
+            passwordFeedback.querySelector('.password-feedback-text').textContent = label;
+        }
+
+        passwordInput.addEventListener('input', updatePasswordFeedback);
+
+        dateOfBirthInput.addEventListener('input', () => {
+            const digits = dateOfBirthInput.value.replace(/\D/g, '').slice(0, 8);
+            const parts = [];
+            if (digits.length > 0) parts.push(digits.slice(0, 2));
+            if (digits.length > 2) parts.push(digits.slice(2, 4));
+            if (digits.length > 4) parts.push(digits.slice(4, 8));
+            dateOfBirthInput.value = parts.join('-');
+            updateAgePreview();
+        });
+
+        updateAgePreview();
+
+        function updateDateOfBirthVisibility(role) {
+            const dateGroup = document.getElementById('dateOfBirthGroup');
+            const isUser = role === 'user';
+            dateGroup.style.display = isUser ? 'block' : 'none';
+            dateOfBirthInput.required = isUser;
+            if (!isUser) {
+                dateOfBirthInput.value = '';
+                dateOfBirthValue.value = '';
+                setDateFeedback('', false);
+            }
+        }
 
         if (params.get('error')) {
             document.getElementById('error-box').style.display = 'block';
@@ -109,6 +274,9 @@
         function setRole(role, btn) {
             document.getElementById('roleField').value = role;
             document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+            const roleTabs = document.getElementById('roleTabs');
+            roleTabs.classList.remove('is-hospital', 'is-bank');
+            if (role === 'hospital' || role === 'bank') roleTabs.classList.add('is-' + role);
             if (btn) btn.classList.add('active');
             else {
                 const tabs = document.querySelectorAll('.role-tab');
@@ -136,7 +304,10 @@
                 locFields.style.display = 'none';
                 cityInput.required = false; addrInput.required = false;
             }
+            updateDateOfBirthVisibility(role);
         }
+
+        updateDateOfBirthVisibility(document.getElementById('roleField').value);
 
         function togglePassword(inputId, btn) {
             const input = document.getElementById(inputId);

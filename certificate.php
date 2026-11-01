@@ -34,7 +34,7 @@ $donation = $res->fetch_assoc();
         body {
             margin: 0;
             padding: 20px;
-            background: #f3f4f6;
+            background: #f6f4f0;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -46,25 +46,25 @@ $donation = $res->fetch_assoc();
         .cert-container {
             width: 1050px;
             height: 742px; /* A4 Landscape aspect ratio */
-            background: white;
+            background: #fffefa;
             padding: 40px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             position: relative;
         }
         .cert-border {
-            border: 4px solid #ef4444;
+            border: 4px solid #9c3444;
             height: 100%;
             padding: 40px;
             text-align: center;
             position: relative;
-            background: #fff;
+            background: #fffefa;
             border-radius: 8px;
         }
         .cert-border::before {
             content: '';
             position: absolute;
             top: 4px; left: 4px; right: 4px; bottom: 4px;
-            border: 1px solid #f87171;
+            border: 1px solid #c9a76e;
             border-radius: 4px;
         }
         .logo {
@@ -74,12 +74,12 @@ $donation = $res->fetch_assoc();
         h1 {
             font-family: 'Dancing Script', cursive;
             font-size: 4.5rem;
-            color: #1f2937;
+            color: #202b29;
             margin: 10px 0;
         }
         h2 {
             font-size: 1.5rem;
-            color: #ef4444;
+            color: #9c3444;
             text-transform: uppercase;
             letter-spacing: 4px;
             margin-top: 0;
@@ -87,15 +87,15 @@ $donation = $res->fetch_assoc();
         }
         p {
             font-size: 1.25rem;
-            color: #4b5563;
+            color: #52615d;
             line-height: 1.8;
             margin: 10px 0;
         }
         .donor-name {
             font-family: 'Dancing Script', cursive;
             font-size: 3.5rem;
-            color: #ef4444;
-            border-bottom: 2px solid #e5e7eb;
+            color: #9c3444;
+            border-bottom: 2px solid #e8e3db;
             display: inline-block;
             padding: 0 40px;
             margin: 15px 0 25px 0;
@@ -109,7 +109,7 @@ $donation = $res->fetch_assoc();
         }
         .detail-item strong {
             display: block;
-            color: #1f2937;
+            color: #202b29;
             font-size: 1.3rem;
             margin-top: 5px;
         }
@@ -126,12 +126,12 @@ $donation = $res->fetch_assoc();
             border-top: 1px solid #9ca3af;
             padding-top: 10px;
             width: 220px;
-            color: #4b5563;
+            color: #52615d;
             font-weight: 600;
         }
         .badge {
             font-size: 0.95rem;
-            background: #ef4444;
+            background: #9c3444;
             color: white;
             padding: 8px 16px;
             border-radius: 20px;
@@ -143,7 +143,7 @@ $donation = $res->fetch_assoc();
             position: fixed;
             bottom: 30px;
             right: 30px;
-            background: #1f2937;
+            background: #202b29;
             color: white;
             border: none;
             padding: 15px 30px;
@@ -156,7 +156,7 @@ $donation = $res->fetch_assoc();
             z-index: 100;
         }
         .print-btn:hover {
-            background: #000;
+            background: #111918;
             transform: translateY(-2px);
         }
 

@@ -52,7 +52,7 @@ if ($hasCoords) {
               WHERE $whereLocation
                 AND i.blood_type IN ($typesList) 
                 AND i.units >= $units 
-                AND u.role IN ('hospital', 'bank')
+                AND u.role = 'bank'
               ORDER BY (CASE WHEN i.blood_type = '$bloodType' THEN 1 ELSE 2 END), 
                        distance_km ASC, 
                        i.units DESC";
@@ -65,7 +65,7 @@ if ($hasCoords) {
               WHERE u.city = '$city' 
                 AND i.blood_type IN ($typesList) 
                 AND i.units >= $units 
-                AND u.role IN ('hospital', 'bank')
+                AND u.role = 'bank'
               ORDER BY (CASE WHEN i.blood_type = '$bloodType' THEN 1 ELSE 2 END), 
                        i.units DESC";
 }

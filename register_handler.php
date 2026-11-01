@@ -5,6 +5,7 @@ require_once 'db.php';
 $name = trim($_POST['name'] ?? '');
 $email = trim($_POST['email'] ?? '');
 $phone = trim($_POST['phone'] ?? '');
+$dateOfBirth = trim($_POST['date_of_birth'] ?? '');
 $password = $_POST['password'] ?? '';
 $role = trim($_POST['role'] ?? '');
 $city = trim($_POST['city'] ?? '');
@@ -14,6 +15,17 @@ $address = trim($_POST['address'] ?? '');
 if (strlen($password) < 6) {
     header("Location: register.html?role=$role&error=" . urlencode("Password must be at least 6 characters."));
     exit;
+}
+
+$age = null;
+if ($role === 'user') {
+    $birthDate = DateTime::createFromFormat('!Y-m-d', $dateOfBirth);
+    $today = new DateTime('today');
+    if (!$birthDate || $birthDate->format('Y-m-d') !== $dateOfBirth || $birthDate > $today) {
+        header("Location: register.html?role=$role&error=" . urlencode("Please enter a valid date of birth."));
+        exit;
+    }
+    $age = $birthDate->diff($today)->y;
 }
 
 // Check if email already exists
@@ -28,8 +40,8 @@ if ($check->num_rows > 0) {
 
 // Hash password and insert
 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-$insStmt = $db->prepare("INSERT INTO users (name, email, password, phone, role, city, address) VALUES (?, ?, ?, ?, ?, ?, ?)");
-$insStmt->bind_param("sssssss", $name, $email, $hashedPassword, $phone, $role, $city, $address);
+$insStmt = $db->prepare("INSERT INTO users (name, email, password, phone, date_of_birth, age, role, city, address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+$insStmt->bind_param("sssssisss", $name, $email, $hashedPassword, $phone, $dateOfBirth, $age, $role, $city, $address);
 $insStmt->execute();
 
 $userId = $db->insert_id;
@@ -39,6 +51,7 @@ $_SESSION['user_id'] = $userId;
 $_SESSION['user_name'] = $name;
 $_SESSION['user_email'] = $email;
 $_SESSION['user_phone'] = $phone;
+$_SESSION['user_age'] = $age;
 $_SESSION['role'] = $role;
 
 // Redirect based on role

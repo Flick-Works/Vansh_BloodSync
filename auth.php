@@ -29,6 +29,7 @@ $_SESSION['user_id'] = $user['id'];
 $_SESSION['user_name'] = $user['name'];
 $_SESSION['user_email'] = $user['email'];
 $_SESSION['user_phone'] = $user['phone'];
+$_SESSION['user_age'] = $user['age'] ?? '';
 $_SESSION['role'] = $user['role'];
 
 // Redirect based on role

@@ -17,8 +17,8 @@ if ($id <= 0 || !in_array($status, ['completed', 'received'])) {
 
 if ($status === 'completed') {
     // Only registered blood banks or hospital blood centers can approve requests destined for their center
-    if (!in_array($userRole, ['bank', 'hospital'])) {
-        echo json_encode(['status' => 'error', 'message' => 'Error: Unauthorized action. Only blood centers can approve requests.']);
+    if ($userRole !== 'bank') {
+        echo json_encode(['status' => 'error', 'message' => 'Error: Only blood banks can approve requests.']);
         exit;
     }
 

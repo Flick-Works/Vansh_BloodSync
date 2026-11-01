@@ -4,9 +4,13 @@ requireLogin(['user']);
 $user = getCurrentUser();
 require_once 'db.php';
 require_once 'config.php';
+$ageResult = $db->query("SELECT age FROM users WHERE id = " . (int)$user['id']);
+if ($ageResult && ($ageRow = $ageResult->fetch_assoc())) {
+    $user['age'] = $ageRow['age'];
+}
 $centers = [];
 $cities = [];
-$res = $db->query("SELECT id, name, city FROM users WHERE role IN ('hospital', 'bank') ORDER BY city ASC, name ASC");
+$res = $db->query("SELECT id, name, city FROM users WHERE role = 'bank' ORDER BY city ASC, name ASC");
 if ($res) {
     while ($row = $res->fetch_assoc()) {
         $centers[] = $row;
@@ -23,7 +27,7 @@ sort($cities);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Portal — BloodSync</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
     <!-- jQuery and Select2 -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -32,7 +36,7 @@ sort($cities);
         /* Basic Select2 styling to match theme */
         .select2-container .select2-selection--single {
             height: 42px;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border);
             border-radius: 8px;
             padding: 6px;
             font-family: inherit;
@@ -42,12 +46,269 @@ sort($cities);
         }
         .select2-search__field {
             border-radius: 4px !important;
-            border: 1px solid var(--border-color) !important;
+            border: 1px solid var(--border) !important;
+        }
+        .user-dashboard {
+            max-width: 1320px;
+            padding-top: 40px;
+            padding-bottom: 56px;
+        }
+        body:has(.user-dashboard) { background: var(--bg); }
+        .user-dashboard .page-header {
+            position: relative;
+            margin-bottom: 28px;
+            padding: 24px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: linear-gradient(120deg, #fffefa 0%, #fbf5ef 58%, #f8ecee 100%);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+            overflow: hidden;
+        }
+        .user-dashboard .page-header::after {
+            content: '♥';
+            position: absolute;
+            right: 28px;
+            bottom: -30px;
+            color: rgba(156, 52, 68, 0.08);
+            font-size: 9rem;
+            line-height: 1;
+        }
+        .user-dashboard .page-header h1,
+        .user-dashboard .page-header p {
+            position: relative;
+            z-index: 1;
+        }
+        .user-dashboard .page-header h1 {
+            margin-bottom: 8px;
+            font-size: 2rem;
+        }
+        .user-dashboard .page-header p {
+            margin: 0;
+            font-size: 0.98rem;
+        }
+        .dashboard-eyebrow {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+        }
+        .dashboard-status {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            padding: 9px 13px;
+            border: 1px solid var(--success-border);
+            border-radius: 999px;
+            background: var(--success-bg);
+            color: var(--success);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .dashboard-status span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 4px rgba(40, 115, 91, 0.12);
+        }
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .dashboard-stat {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+            padding: 16px 18px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.78);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+        }
+        .dashboard-stat-icon {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 11px;
+            background: var(--danger-bg);
+            font-size: 1.05rem;
+        }
+        .dashboard-stat-icon.stat-icon-blue { background: var(--accent-light); }
+        .dashboard-stat-icon.stat-icon-green { background: var(--success-bg); }
+        .dashboard-stat span,
+        .dashboard-stat strong { display: block; }
+        .dashboard-stat span { margin-bottom: 3px; color: var(--text-muted); font-size: 0.74rem; }
+        .dashboard-stat strong { color: var(--text); font-size: 0.96rem; }
+        .user-dashboard .grid-2 { gap: 24px; }
+        .user-dashboard .grid-2 > div {
+            min-width: 0;
+        }
+        .user-dashboard .card {
+            border-radius: 18px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.055);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .user-dashboard .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 34px rgba(15, 23, 42, 0.1);
+        }
+        .user-dashboard .card-header {
+            padding: 18px 22px;
+            background: linear-gradient(120deg, #fffefa 0%, #fbf8f3 100%);
+        }
+        .user-dashboard .card-header h2 { font-size: 1rem; }
+        .user-dashboard .grid-2 > div:first-child > .card:first-child {
+            border-top: 3px solid var(--primary);
+        }
+        .user-dashboard .grid-2 > div:last-child > .card:first-child {
+            border-top: 3px solid var(--accent);
+        }
+        .user-dashboard .grid-2 > div:first-child > .card:first-child .card-header {
+            background: linear-gradient(120deg, #fffefa 0%, #faf0ef 100%);
+        }
+        .user-dashboard .grid-2 > div:last-child > .card:first-child .card-header {
+            background: linear-gradient(120deg, #fffefa 0%, #f7f3eb 100%);
+        }
+        .user-dashboard .card-body {
+            padding: 22px;
+        }
+        .user-dashboard .card-body .form-group:last-of-type {
+            margin-bottom: 18px;
+        }
+        .user-dashboard .card-body .btn-primary,
+        .user-dashboard .card-body .btn-outline {
+            min-height: 44px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+        .user-dashboard .list-container > p {
+            min-height: 74px;
+            display: grid;
+            place-items: center;
+            margin: 0;
+            padding: 18px 12px !important;
+            border: 1px dashed #ded8ce;
+            border-radius: 12px;
+            background: #faf8f4;
+            color: var(--text-muted) !important;
+            font-size: 0.85rem;
+        }
+        .user-dashboard .list-container {
+            padding-bottom: 0;
+        }
+        .user-dashboard #userMapContainer {
+            border-radius: 12px !important;
+            box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.04);
+        }
+        .user-dashboard .form-label {
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+        }
+        .user-dashboard .form-input,
+        .user-dashboard .form-select,
+        .user-dashboard .select2-container .select2-selection--single {
+            min-height: 44px;
+            border-radius: 10px;
+            background: #fffefa;
+        }
+        .user-dashboard .form-input:focus,
+        .user-dashboard .form-select:focus {
+            background: #fff;
+        }
+        .logout-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1100;
+            display: none;
+            place-items: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.48);
+            backdrop-filter: blur(5px);
+        }
+        .logout-modal.is-open { display: grid; }
+        .logout-dialog {
+            width: min(100%, 390px);
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: var(--surface);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+            text-align: center;
+            animation: modalIn 0.18s ease-out;
+        }
+        .logout-icon {
+            display: grid;
+            place-items: center;
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 16px;
+            border-radius: 15px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 1.35rem;
+        }
+        .logout-dialog h2 { margin-bottom: 8px; font-size: 1.2rem; }
+        .logout-dialog p { margin-bottom: 22px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; }
+        .logout-actions { display: flex; gap: 10px; }
+        .logout-actions button { flex: 1; min-height: 42px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        .logout-cancel { border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary); }
+        .logout-confirm { border: 0; background: var(--primary); color: white; box-shadow: 0 7px 16px rgba(220, 38, 38, 0.2); }
+        @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .user-dashboard input[readonly] {
+            color: var(--text-secondary);
+            background: #f7f4ef;
+            cursor: default;
+        }
+        @media (max-width: 768px) {
+            .user-dashboard { padding-top: 24px; }
+            .user-dashboard .page-header { padding: 20px; align-items: flex-start; flex-direction: column; }
+            .user-dashboard .page-header h1 { font-size: 1.55rem; }
+            .dashboard-stats { grid-template-columns: 1fr; }
+        }
+        .user-dashboard .page-header {
+            border-color: rgba(255, 255, 255, 0.86);
+            background: linear-gradient(120deg, rgba(255, 254, 250, 0.84), rgba(248, 239, 235, 0.72));
+            box-shadow: 0 16px 38px rgba(48, 41, 34, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .dashboard-stat,
+        .user-dashboard .card {
+            border-color: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 254, 250, 0.78);
+            box-shadow: 0 12px 30px rgba(48, 41, 34, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .user-dashboard .card-header {
+            border-bottom-color: rgba(224, 216, 205, 0.72);
+            background: linear-gradient(120deg, rgba(255, 254, 250, 0.88), rgba(247, 243, 235, 0.68));
+        }
+        .user-dashboard .card-body { background: rgba(255, 254, 250, 0.42); }
+        .user-dashboard .form-input,
+        .user-dashboard .form-select { border-color: #ded8ce; background: rgba(255, 254, 250, 0.84); }
+        .user-dashboard .list-item {
+            border-color: rgba(232, 225, 215, 0.9);
+            background: rgba(250, 248, 243, 0.78);
         }
     </style>
 </head>
 <body>
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
         <a href="index.html" class="navbar-brand">
             <div class="logo">🩸</div>
             BloodSync
@@ -55,14 +316,34 @@ sort($cities);
         <div class="navbar-actions">
             <a href="centers.php" class="nav-btn nav-btn-highlight">📍 Find Centers</a>
             <span class="nav-btn" style="color: var(--text-muted); cursor: default;">👤 <?php echo htmlspecialchars($user['name']); ?></span>
-            <a href="logout.php" class="nav-btn nav-btn-ghost">Logout</a>
+            <a href="logout.php" id="logoutLink" class="nav-btn nav-btn-ghost" onclick="openLogoutModal(event);">Logout</a>
         </div>
     </nav>
 
-    <div class="page-wrapper animate-in">
+    <div class="page-wrapper user-dashboard animate-in">
         <div class="page-header">
-            <h1>👤 User Portal</h1>
-            <p>Donate blood to save lives or submit a request for blood you need.</p>
+            <div>
+
+                <span class="dashboard-eyebrow">PERSONAL HEALTH DESK</span>
+                <h1>Good to see you, <?php echo htmlspecialchars($user['name']); ?></h1>
+                <p>Donate blood, request support, and keep track of every step in one place.</p>
+            </div>
+            <div class="dashboard-status"><span></span> Account ready</div>
+        </div>
+
+        <div class="dashboard-stats" aria-label="Account overview">
+            <div class="dashboard-stat">
+                <div class="dashboard-stat-icon">🩸</div>
+                <div><span>Donation profile</span><strong>Age <?php echo htmlspecialchars((string)($user['age'] ?? '—')); ?></strong></div>
+            </div>
+            <div class="dashboard-stat">
+                <div class="dashboard-stat-icon stat-icon-blue">📍</div>
+                <div><span>Connected centers</span><strong><?php echo count($centers); ?> available</strong></div>
+            </div>
+            <div class="dashboard-stat">
+                <div class="dashboard-stat-icon stat-icon-green">🗺️</div>
+                <div><span>Service cities</span><strong><?php echo count($cities); ?> locations</strong></div>
+            </div>
         </div>
 
         <!-- LIVE APPROVAL & SMS NOTIFICATION BANNER -->
@@ -82,6 +363,10 @@ sort($cities);
                         <div class="form-group">
                             <label class="form-label">Your Name</label>
                             <input type="text" name="name" class="form-input" value="<?php echo htmlspecialchars($user['name']); ?>" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" class="form-input" value="<?php echo htmlspecialchars((string)($user['age'] ?? '')); ?>" readonly aria-readonly="true">
                         </div>
                         <div class="form-group">
                             <label class="form-label">Blood Type</label>
@@ -118,13 +403,13 @@ sort($cities);
             <!-- MY DONATIONS -->
             <div class="card delay-3">
                 <div class="card-header"><h2><span class="card-header-icon">💉</span> My Donations</h2></div>
-                <div class="card-body"><div id="my-donations" class="list-container"><p style="color:var(--text-muted);text-align:center;padding:40px 0;">Loading...</p></div></div>
+                <div class="card-body"><div id="my-donations" class="list-container" aria-live="polite" aria-busy="true"><div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading your donations</strong></div></div></div>
             </div>
 
             <!-- MY REQUESTS -->
             <div class="card delay-4">
                 <div class="card-header"><h2><span class="card-header-icon">📋</span> My Requests</h2></div>
-                <div class="card-body"><div id="my-requests" class="list-container"><p style="color:var(--text-muted);text-align:center;padding:40px 0;">Loading...</p></div></div>
+                <div class="card-body"><div id="my-requests" class="list-container" aria-live="polite" aria-busy="true"><div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading your requests</strong></div></div></div>
             </div>
             
         </div> <!-- End of Left Column -->
@@ -185,7 +470,9 @@ sort($cities);
                                 </button>
                             </div>
                             <div style="margin-bottom:8px;">
-                                <input type="text" id="user_loc_search" class="form-input" placeholder="🔍 Search hospital, area, landmark, or address in Gujarat...">
+                                <div class="search-field">
+                                    <input type="text" id="user_loc_search" class="form-input" placeholder="Search hospital, area, landmark, or address in Gujarat...">
+                                </div>
                             </div>
                             <div id="userMapContainer" style="width:100%; height:250px; border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; position:relative; background:#f1f5f9;">
                                 <div id="userMapLoader" style="display:flex; align-items:center; justify-content:center; height:100%; color:var(--text-muted); font-size:0.85rem; padding:12px; text-align:center;">
@@ -232,6 +519,20 @@ sort($cities);
         </div> <!-- End of Right Column -->
         </div> <!-- End of grid-2 -->
 
+    </div>
+
+    <div id="logoutModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" onclick="closeLogoutModal(event)">
+        <div class="logout-dialog" onclick="event.stopPropagation()">
+            <div class="logout-icon">↪</div>
+            <h2 id="logoutTitle">Leave BloodSync?</h2>
+            <p>Your session will end and you will need to sign in again to access your dashboard.</p>
+            <div class="logout-actions">
+                <button type="button" class="logout-cancel" onclick="closeLogoutModal()">Stay signed in</button>
+                <button type="button" class="logout-confirm" onclick="confirmLogout()">Log out</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Receiver SMS & Email Details Modal -->
     <div id="userNotifModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:1001; align-items:center; justify-content:center;">
         <div class="card animate-in" style="width: 540px; max-width: 92%; background: var(--bg); margin:auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
@@ -253,6 +554,36 @@ sort($cities);
     </div>
 
     <script>
+        window.alert = function(message) {
+            const overlay = document.createElement('div');
+            overlay.className = 'app-alert';
+            overlay.innerHTML = `<div class="app-alert-dialog"><div class="app-alert-icon">!</div><h2>BloodSync Notice</h2><p></p><button type="button">Got it</button></div>`;
+            overlay.querySelector('p').textContent = message;
+            overlay.querySelector('button').onclick = () => overlay.remove();
+            overlay.onclick = event => { if (event.target === overlay) overlay.remove(); };
+            document.body.appendChild(overlay);
+            overlay.querySelector('button').focus();
+        };
+
+        function openLogoutModal(event) {
+            event.preventDefault();
+            document.getElementById('logoutModal').classList.add('is-open');
+            document.querySelector('.logout-cancel').focus({ preventScroll: true });
+        }
+
+        function closeLogoutModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('logoutModal').classList.remove('is-open');
+        }
+
+        function confirmLogout() {
+            window.location.href = 'logout.php';
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') closeLogoutModal();
+        });
+
         // Dismiss banner permanently function
         window.dismissBanner = function(reqId) {
             localStorage.setItem('banner_dismissed_req_' + reqId, 'true');
@@ -370,17 +701,30 @@ sort($cities);
         let hasNotifiedUser = false;
 
         function loadMyData() {
-            fetch('get_my_donations.php').then(r=>r.json()).then(data => {
+            fetch('get_my_donations.php').then(r => {
+                if (!r.ok) throw new Error(`Donation refresh failed (${r.status})`);
+                return r.json();
+            }).then(data => {
+                if (!Array.isArray(data)) throw new Error('Unexpected donation response');
                 let html = '';
                 data.forEach(d => {
                     let statusBadge = d.status === 'pending' ? '<span class="badge badge-pending">Pending Visit</span>' : '<span class="badge badge-success">Donated</span>';
                     let certBtn = d.status === 'completed' ? `<a href="certificate.php?id=${d.id}" target="_blank" class="btn btn-outline btn-sm" style="margin-left:8px; padding:4px 8px; font-size:12px; background:white; color:#1f2937; border-color:#d1d5db; text-decoration:none;">🎖️ Certificate</a>` : '';
                     html += `<div class="list-item"><div class="list-item-left"><div class="blood-badge blood-badge-default">${d.blood_type}</div><div class="list-item-info"><h4>${d.blood_type} at ${d.center_name}</h4><p class="timestamp">${d.created_at}</p></div></div><div class="list-item-right"><span class="units-pill">${d.units} units</span>${statusBadge}${certBtn}</div></div>`;
                 });
-                document.getElementById('my-donations').innerHTML = html || '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No donations yet. Be the first!</p>';
+                document.getElementById('my-donations').innerHTML = html || '<div class="content-state" role="status"><span class="content-state-icon">♡</span><strong>Your donation journey starts here</strong><p>When you make a pledge, it will appear here.</p></div>';
+                document.getElementById('my-donations').setAttribute('aria-busy', 'false');
+            }).catch(error => {
+                console.error('Unable to load donations:', error);
+                document.getElementById('my-donations').innerHTML = '<div class="content-state is-error" role="status"><span class="content-state-icon">!</span><strong>Donations are temporarily unavailable</strong><p>We will try again shortly.</p></div>';
+                document.getElementById('my-donations').setAttribute('aria-busy', 'false');
             });
 
-            fetch('get_requests.php?scope=mine').then(r=>r.json()).then(data => {
+            fetch('get_requests.php?scope=mine').then(r => {
+                if (!r.ok) throw new Error(`Request refresh failed (${r.status})`);
+                return r.json();
+            }).then(data => {
+                if (!Array.isArray(data)) throw new Error('Unexpected request response');
                 let html = '';
                 let latestReq = data.length > 0 ? data[0] : null;
 
@@ -501,8 +845,17 @@ sort($cities);
                         </div>
                     `;
                 });
-                document.getElementById('my-requests').innerHTML = html || '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No requests yet.</p>';
+                document.getElementById('my-requests').innerHTML = html || '<div class="content-state" role="status"><span class="content-state-icon">⌁</span><strong>No requests yet</strong><p>Your blood requests and their latest updates will appear here.</p></div>';
+                document.getElementById('my-requests').setAttribute('aria-busy', 'false');
+            }).catch(error => {
+                console.error('Unable to load requests:', error);
+                document.getElementById('my-requests').innerHTML = '<div class="content-state is-error" role="status"><span class="content-state-icon">!</span><strong>Requests are temporarily unavailable</strong><p>We will try again shortly.</p></div>';
+                document.getElementById('my-requests').setAttribute('aria-busy', 'false');
             });
+        }
+
+        function fetchMyRequests() {
+            loadMyData();
         }
         loadMyData();
         setInterval(loadMyData, 4000);
@@ -633,7 +986,7 @@ sort($cities);
                 const mapDiv = document.getElementById('userMapContainer');
                 userMap = new google.maps.Map(mapDiv, {
                     center: GUJARAT_CENTER,
-                    zoom: 7, // Neutral zoom over Gujarat state
+                    zoom: 7,
                     mapTypeControl: false,
                     streetViewControl: false,
                     fullscreenControl: false
@@ -648,22 +1001,16 @@ sort($cities);
                     applyRealLocation(pos.lat(), pos.lng(), "Map Pinned Spot");
                 });
 
-                // Places Autocomplete
                 const searchInput = document.getElementById('user_loc_search');
                 if (window.google.maps.places) {
                     const autocomplete = new google.maps.places.Autocomplete(searchInput);
                     autocomplete.bindTo('bounds', userMap);
                     autocomplete.addListener('place_changed', function() {
                         const place = autocomplete.getPlace();
-                        if (!place.geometry || !place.geometry.location) {
-                            showUserLocNotice("⚠️ No geometry details found for selected place. Please click directly on the map.", "#fff7ed", "#c2410c");
-                            return;
-                        }
-
+                        if (!place.geometry || !place.geometry.location) return;
                         const pLat = place.geometry.location.lat();
                         const pLng = place.geometry.location.lng();
                         applyRealLocation(pLat, pLng, place.formatted_address || place.name);
-                        showUserLocNotice("📍 Selected location: <strong>" + (place.name || place.formatted_address) + "</strong>", "#f0fdf4", "#15803d");
                     });
                 }
 
@@ -686,7 +1033,6 @@ sort($cities);
                         title: "Your Emergency Location (Drag to adjust)",
                         animation: google.maps.Animation.DROP
                     });
-
                     userMarker.addListener('dragend', function(e) {
                         const pos = e.latLng;
                         applyRealLocation(pos.lat(), pos.lng(), "Adjusted Spot");
@@ -713,10 +1059,7 @@ sort($cities);
                 const geocoder = new google.maps.Geocoder();
                 geocoder.geocode({ location: { lat, lng } }, (results, status) => {
                     if (status === 'OK' && results && results[0]) {
-                        const addr = results[0].formatted_address;
-                        setLocationFields(lat, lng, addr);
-
-                        // Try to auto-select matching city in dropdown
+                        setLocationFields(lat, lng, results[0].formatted_address);
                         results[0].address_components.forEach(comp => {
                             let compName = comp.long_name.toLowerCase();
                             $('#req_city option').each(function() {
@@ -736,7 +1079,9 @@ sort($cities);
             btn.disabled = true;
 
             if (!navigator.geolocation) {
-                fallbackToIpLocation(btn, "Browser Geolocation is not supported by your device.");
+                btn.innerHTML = "🎯 Use My Current Location";
+                btn.disabled = false;
+                showUserLocNotice("⚠️ Your browser does not support precise location. Please select a point on the map.", "#fff7ed", "#c2410c");
                 return;
             }
 
@@ -753,42 +1098,16 @@ sort($cities);
                     showUserLocNotice(`🎯 <strong>Actual device location detected!</strong> Accuracy: ~${acc}m. Showing nearby blood banks below.`, "#f0fdf4", "#15803d");
                 },
                 function(err) {
-                    console.warn("GPS failed or timed out. Falling back to IP geolocation...", err);
+                    console.warn("Precise browser location was unavailable.", err);
                     let reason = "GPS permission denied or unavailable.";
                     if (err.code === 1) reason = "Location permission was denied.";
                     else if (err.code === 3) reason = "Location detection timed out.";
-                    fallbackToIpLocation(btn, reason);
+                    btn.innerHTML = "🎯 Use My Current Location";
+                    btn.disabled = false;
+                    showUserLocNotice(`⚠️ ${reason} Please select your location directly on the Google map.`, "#fff7ed", "#c2410c");
                 },
                 { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 }
             );
-        }
-
-        function fallbackToIpLocation(btn, reason) {
-            btn.innerHTML = "⌛ Checking Network Location...";
-
-            fetch('https://ipapi.co/json/')
-                .then(r => r.json())
-                .then(data => {
-                    if (data && data.latitude && data.longitude) {
-                        const lat = parseFloat(data.latitude);
-                        const lng = parseFloat(data.longitude);
-                        const city = data.city || '';
-                        const region = data.region || 'Gujarat';
-
-                        applyRealLocation(lat, lng, `Network Location (${city ? city + ', ' : ''}${region})`);
-                        showUserLocNotice(`🌐 <strong>Detected live location via Network IP:</strong> ${city || region} (GPS note: ${reason}). Nearby blood banks loaded.`, "#f0fdf4", "#15803d");
-                    } else {
-                        throw new Error("No coordinates in IP response");
-                    }
-                })
-                .catch(e => {
-                    console.warn("IP Geolocation fallback failed:", e);
-                    showUserLocNotice(`⚠️ ${reason} Please search your area or click on the map directly.`, "#fff7ed", "#c2410c");
-                })
-                .finally(() => {
-                    btn.innerHTML = "🎯 Use My Current Location";
-                    btn.disabled = false;
-                });
         }
 
         function fetchNearbyBloodBanks(lat, lng) {
@@ -822,9 +1141,7 @@ sort($cities);
                                 position: { lat: c.latitude, lng: c.longitude },
                                 map: userMap,
                                 title: `${c.name} (${c.distance_km} km away)`,
-                                icon: {
-                                    url: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png'
-                                }
+                                icon: { url: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png' }
                             });
 
                             const infoContent = `
@@ -901,16 +1218,6 @@ sort($cities);
             document.getElementById('centersResult').scrollIntoView({ behavior: 'smooth' });
             showUserLocNotice(`✅ Selected: <strong>${decodedName}</strong>. Ready to submit blood request.`, "#f0fdf4", "#15803d");
         }
-
-        // Fallback timeout
-        setTimeout(() => {
-            const loader = document.getElementById('userMapLoader');
-            if (loader && (!window.google || !window.google.maps)) {
-                loader.innerHTML = '<div style="padding:15px; color:#64748b;">Google Maps not loaded. You can still submit requests with standard city selection.</div>';
-            }
-        }, 3500);
-
-        fetchMyRequests();
 
         fetchMyRequests();
 

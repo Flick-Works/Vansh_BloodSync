@@ -9,10 +9,120 @@ $user = getCurrentUser();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blood Bank Dashboard — BloodSync</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
+    <style>
+        body:has(.bank-dashboard) { background: var(--bg); }
+        .bank-dashboard { max-width: 1320px; padding-top: 40px; padding-bottom: 56px; }
+        .bank-dashboard .page-header {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 24px;
+            padding: 26px 30px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: linear-gradient(120deg, #fffefa 0%, #f7f3eb 56%, #f7ecee 100%);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+            overflow: hidden;
+        }
+        .bank-dashboard .page-header::after {
+            content: '✚';
+            position: absolute;
+            right: 34px;
+            bottom: -28px;
+            color: rgba(156, 52, 68, 0.08);
+            font-size: 9rem;
+            line-height: 1;
+        }
+        .bank-dashboard .page-header h1,
+        .bank-dashboard .page-header p,
+        .bank-dashboard .page-header .dashboard-eyebrow { position: relative; z-index: 1; }
+        .bank-dashboard .page-header h1 { margin-bottom: 8px; font-size: 2rem; }
+        .bank-dashboard .page-header p { margin: 0; font-size: 0.98rem; }
+        .bank-dashboard .dashboard-eyebrow {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--accent);
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+        }
+        .bank-dashboard .dashboard-status {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            padding: 9px 13px;
+            border: 1px solid var(--info-border);
+            border-radius: 999px;
+            background: var(--info-bg);
+            color: var(--info);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .bank-dashboard .dashboard-status span { width: 7px; height: 7px; border-radius: 50%; background: var(--info); box-shadow: 0 0 0 4px rgba(83, 111, 120, 0.12); }
+        .bank-dashboard .stats-row { grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+        .bank-dashboard .stats-feedback { margin: -12px 0 20px; color: var(--danger); font-size: 0.85rem; font-weight: 600; }
+        .bank-dashboard .stat-card {
+            min-height: 92px;
+            border-radius: 14px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+        }
+        .bank-dashboard .grid-2 { gap: 24px; }
+        .bank-dashboard .grid-2 > .card { min-width: 0; border-radius: 18px; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.055); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .bank-dashboard .grid-2 > .card:hover { transform: translateY(-2px); box-shadow: 0 18px 34px rgba(15, 23, 42, 0.1); }
+        .bank-dashboard .grid-2 > .card:nth-child(1) { border-top: 3px solid var(--accent); }
+        .bank-dashboard .grid-2 > .card:nth-child(2) { border-top: 3px solid var(--primary); }
+        .bank-dashboard .grid-2 > .card:nth-child(3) { border-top: 3px solid var(--success); }
+        .bank-dashboard .grid-2 > .card:nth-child(4),
+        .bank-dashboard .grid-2 > .card:nth-child(5) { border-top: 3px solid var(--accent); }
+        .bank-dashboard .card-header { padding: 18px 22px; background: linear-gradient(120deg, #fffefa 0%, #fbf8f3 100%); }
+        .bank-dashboard .card-header h2 { font-size: 1rem; }
+        .bank-dashboard .card-body { padding: 22px; }
+        .bank-dashboard .list-container > p { min-height: 74px; display: grid; place-items: center; margin: 0; padding: 18px 12px !important; border: 1px dashed #ded8ce; border-radius: 12px; background: #faf8f4; color: var(--text-muted) !important; font-size: 0.85rem; }
+        .bank-dashboard .form-input, .bank-dashboard .form-select { min-height: 42px; border-radius: 10px; background: #fffefa; }
+        .bank-dashboard .controls-bar { align-items: center; }
+        @media (max-width: 768px) {
+            .bank-dashboard { padding-top: 24px; }
+            .bank-dashboard .page-header { align-items: flex-start; flex-direction: column; padding: 20px; }
+            .bank-dashboard .page-header h1 { font-size: 1.55rem; }
+            .bank-dashboard .stats-row { grid-template-columns: 1fr; }
+        }
+        body:has(.bank-dashboard) { background: radial-gradient(ellipse at 90% 0, rgba(184, 141, 83, 0.08), transparent 30rem), var(--bg); }
+        .bank-dashboard .page-header {
+            border-color: rgba(255, 255, 255, 0.82);
+            background: linear-gradient(120deg, rgba(255, 254, 250, 0.82), rgba(247, 241, 231, 0.76));
+            box-shadow: 0 16px 38px rgba(48, 41, 34, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .bank-dashboard .stat-card,
+        .bank-dashboard .grid-2 > .card {
+            border-color: rgba(255, 255, 255, 0.86);
+            background: rgba(255, 254, 250, 0.77);
+            box-shadow: 0 12px 30px rgba(48, 41, 34, 0.065), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .bank-dashboard .card-header {
+            border-bottom-color: rgba(224, 216, 205, 0.72);
+            background: linear-gradient(120deg, rgba(255, 254, 250, 0.86), rgba(247, 243, 235, 0.68));
+        }
+        .bank-dashboard .card-body { background: rgba(255, 254, 250, 0.44); }
+        .bank-dashboard .form-input,
+        .bank-dashboard .form-select { border-color: #ded8ce; background: rgba(255, 254, 250, 0.84); }
+        .bank-dashboard .list-item {
+            border-color: rgba(232, 225, 215, 0.9);
+            background: rgba(250, 248, 243, 0.78);
+        }
+    </style>
 </head>
 <body>
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
         <a href="index.html" class="navbar-brand">
             <div class="logo">🩸</div>
             BloodSync
@@ -21,14 +131,18 @@ $user = getCurrentUser();
             <a href="centers.php" class="nav-btn nav-btn-highlight">📍 Find Centers</a>
             <span class="nav-btn" style="color: var(--text-muted); cursor: default;">🏥 <?php echo htmlspecialchars($user['name']); ?></span>
             <a href="export_csv.php" class="nav-btn nav-btn-success">📥 Export CSV</a>
-            <a href="logout.php" class="nav-btn nav-btn-ghost">Logout</a>
+            <a href="logout.php" id="logoutLink" class="nav-btn nav-btn-ghost" onclick="openLogoutModal(event);">Logout</a>
         </div>
     </nav>
 
-    <div class="page-wrapper animate-in">
+    <div class="page-wrapper bank-dashboard animate-in">
         <div class="page-header">
-            <h1>🏥 Blood Bank Dashboard</h1>
-            <p>Monitor inventory, manage requests, and view donor records.</p>
+            <div>
+                <span class="dashboard-eyebrow">OPERATIONS CENTER</span>
+                <h1>Good to see you, <?php echo htmlspecialchars($user['name']); ?></h1>
+                <p>Monitor inventory, manage requests, and keep donor activity moving.</p>
+            </div>
+            <div class="dashboard-status"><span></span> Center online</div>
         </div>
 
         <!-- STATS -->
@@ -46,6 +160,7 @@ $user = getCurrentUser();
                 <div class="stat-info"><h4>Donations</h4><div class="stat-value" id="stat-donations">0</div></div>
             </div>
         </div>
+        <p id="stats-feedback" class="stats-feedback" role="status" aria-live="polite" hidden></p>
 
         <div class="grid-2">
             <!-- INVENTORY -->
@@ -54,7 +169,7 @@ $user = getCurrentUser();
                     <h2 style="margin:0;"><span class="card-header-icon">📦</span> Inventory</h2>
                     <button class="btn btn-sm btn-outline" onclick="openInventoryModal()">✏️ Update</button>
                 </div>
-                <div class="card-body"><div id="inventory" class="list-container"><p style="color:var(--text-muted);text-align:center;padding:40px 0;">Loading...</p></div></div>
+                <div class="card-body"><div id="inventory" class="list-container" aria-live="polite" aria-busy="true"><div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading inventory</strong></div></div></div>
             </div>
             
             <!-- DONOR REQUESTS -->
@@ -62,7 +177,9 @@ $user = getCurrentUser();
                 <div class="card-header"><h2><span class="card-header-icon">⏳</span> Donor Requests</h2></div>
                 <div class="card-body">
                     <div class="controls-bar">
-                        <input type="text" id="donorSearchBox" class="form-input" placeholder="Search donors..." onkeyup="filterDonors()">
+                        <div class="search-field">
+                            <input type="text" id="donorSearchBox" class="form-input" placeholder="Search donors..." onkeyup="filterDonors()">
+                        </div>
                         <select id="donorFilterType" class="form-select" onchange="filterDonors()">
                             <option value="all">All</option>
                             <option value="O+">O+</option><option value="A+">A+</option>
@@ -71,21 +188,26 @@ $user = getCurrentUser();
                             <option value="B-">B-</option><option value="AB-">AB-</option>
                         </select>
                     </div>
-                    <div id="donor-requests" class="list-container"><p style="color:var(--text-muted);text-align:center;padding:40px 0;">Loading...</p></div>
+                    <div id="donor-requests" class="list-container" aria-live="polite" aria-busy="true"><div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading donor requests</strong></div></div>
                 </div>
             </div>
 
             <!-- DONORS -->
             <div class="card delay-3">
                 <div class="card-header"><h2><span class="card-header-icon">💉</span> Donor Records</h2></div>
-                <div class="card-body"><div id="donors" class="list-container"><p style="color:var(--text-muted);text-align:center;padding:40px 0;">Loading...</p></div></div>
+                <div class="card-body"><div id="donors" class="list-container" aria-live="polite" aria-busy="true"><div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading donor records</strong></div></div></div>
             </div>
             <!-- REQUESTS -->
             <div class="card delay-4">
-                <div class="card-header"><h2><span class="card-header-icon">📋</span> Active Blood Requests</h2></div>
+                <div class="card-header">
+                    <h2><span class="card-header-icon">📋</span> Active Blood Requests</h2>
+                    <button type="button" id="soundStatus" class="sound-status" onclick="enableUrgentSound()" title="Enable urgent request sound">🔔 Enable sound</button>
+                </div>
                 <div class="card-body">
                     <div class="controls-bar">
-                        <input type="text" id="searchBox" class="form-input" placeholder="Search..." onkeyup="filterRequests()">
+                        <div class="search-field">
+                            <input type="text" id="searchBox" class="form-input" placeholder="Search..." onkeyup="filterRequests()">
+                        </div>
                         <select id="filterType" class="form-select" onchange="filterRequests()">
                             <option value="all">All</option>
                             <option value="O+">O+</option><option value="A+">A+</option>
@@ -94,7 +216,7 @@ $user = getCurrentUser();
                             <option value="B-">B-</option><option value="AB-">AB-</option>
                         </select>
                     </div>
-                    <div id="requests-pending" class="list-container"><p style="color:var(--text-muted);text-align:center;padding:40px 0;">Loading...</p></div>
+                    <div id="requests-pending" class="list-container" aria-live="polite" aria-busy="true"><div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading active requests</strong></div></div>
                 </div>
             </div>
 
@@ -102,7 +224,7 @@ $user = getCurrentUser();
             <div class="card delay-4">
                 <div class="card-header"><h2><span class="card-header-icon">✅</span> Completed Requests</h2></div>
                 <div class="card-body">
-                    <div id="requests-completed" class="list-container"><p style="color:var(--text-muted);text-align:center;padding:40px 0;">Loading...</p></div>
+                    <div id="requests-completed" class="list-container" aria-live="polite" aria-busy="true"><div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading completed requests</strong></div></div>
                 </div>
             </div>
         </div>
@@ -148,19 +270,150 @@ $user = getCurrentUser();
         </div>
     </div>
 
+    <div id="logoutModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" onclick="closeLogoutModal(event)">
+        <div class="logout-dialog" onclick="event.stopPropagation()">
+            <div class="logout-icon">↪</div>
+            <h2 id="logoutTitle">Leave BloodSync?</h2>
+            <p>Your session will end and you will need to sign in again to access your dashboard.</p>
+            <div class="logout-actions">
+                <button type="button" class="logout-cancel" onclick="closeLogoutModal()">Stay signed in</button>
+                <button type="button" class="logout-confirm" onclick="confirmLogout()">Log out</button>
+            </div>
+        </div>
+    </div>
+    <div id="actionConfirmModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" onclick="closeActionConfirm(event)">
+        <div class="logout-dialog" onclick="event.stopPropagation()">
+            <div class="logout-icon">!</div>
+            <h2 id="actionConfirmTitle">Confirm action</h2>
+            <p id="actionConfirmMessage"></p>
+            <div class="logout-actions">
+                <button type="button" class="logout-cancel" onclick="closeActionConfirm()">Cancel</button>
+                <button type="button" class="logout-confirm" onclick="runConfirmedAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        window.alert = function(message) {
+            const overlay = document.createElement('div');
+            overlay.className = 'app-alert';
+            overlay.innerHTML = `<div class="app-alert-dialog"><div class="app-alert-icon">!</div><h2>BloodSync Notice</h2><p></p><button type="button">Got it</button></div>`;
+            overlay.querySelector('p').textContent = message;
+            overlay.querySelector('button').onclick = () => overlay.remove();
+            overlay.onclick = event => { if (event.target === overlay) overlay.remove(); };
+            document.body.appendChild(overlay);
+            overlay.querySelector('button').focus();
+        };
+
+        function openLogoutModal(event) {
+            event.preventDefault();
+            document.getElementById('logoutModal').classList.add('is-open');
+            document.querySelector('.logout-cancel').focus();
+        }
+        function closeLogoutModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('logoutModal').classList.remove('is-open');
+        }
+        function confirmLogout() { window.location.href = 'logout.php'; }
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') closeLogoutModal(); });
+        let pendingAction = null;
+        function openActionConfirm(message, action) {
+            pendingAction = action;
+            document.getElementById('actionConfirmMessage').textContent = message;
+            document.getElementById('actionConfirmModal').classList.add('is-open');
+            document.querySelector('#actionConfirmModal .logout-cancel').focus();
+        }
+        function closeActionConfirm(event) {
+            if (event && event.target !== event.currentTarget) return;
+            pendingAction = null;
+            document.getElementById('actionConfirmModal').classList.remove('is-open');
+        }
+        function runConfirmedAction() {
+            const action = pendingAction;
+            closeActionConfirm();
+            if (action) action();
+        }
+
         let allRequests = [];
         let allDonors = [];
         let currentInventory = {};
+        let urgentSoundTimer = null;
+        let urgentSoundContext = null;
+        let urgentSoundEnabled = false;
+
+        function enableUrgentSound() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            if (!urgentSoundContext) urgentSoundContext = new AudioContextClass();
+            if (urgentSoundContext.state === 'suspended') urgentSoundContext.resume();
+            urgentSoundEnabled = true;
+            const status = document.getElementById('soundStatus');
+            if (status) {
+                status.textContent = '🔔 Sound enabled';
+                status.classList.add('is-enabled');
+            }
+            updateUrgentSound();
+        }
+
+        function playUrgentBeep() {
+            if (!urgentSoundEnabled || !urgentSoundContext) return;
+            const oscillator = urgentSoundContext.createOscillator();
+            const gain = urgentSoundContext.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(1046, urgentSoundContext.currentTime);
+            oscillator.frequency.setValueAtTime(784, urgentSoundContext.currentTime + 0.12);
+            oscillator.frequency.setValueAtTime(1046, urgentSoundContext.currentTime + 0.24);
+            gain.gain.setValueAtTime(0.0001, urgentSoundContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.12, urgentSoundContext.currentTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, urgentSoundContext.currentTime + 0.42);
+            oscillator.connect(gain);
+            gain.connect(urgentSoundContext.destination);
+            oscillator.start();
+            oscillator.stop(urgentSoundContext.currentTime + 0.44);
+        }
+
+        function updateUrgentSound() {
+            const hasPendingUrgent = allRequests.some(request => request.status === 'pending' && Number(request.is_urgent) === 1);
+            if (hasPendingUrgent && urgentSoundEnabled) {
+                if (!urgentSoundTimer) {
+                    playUrgentBeep();
+                    urgentSoundTimer = setInterval(playUrgentBeep, 1000);
+                }
+            } else if ((!hasPendingUrgent || !urgentSoundEnabled) && urgentSoundTimer) {
+                clearInterval(urgentSoundTimer);
+                urgentSoundTimer = null;
+            }
+        }
+
+        document.addEventListener('pointerdown', enableUrgentSound, { once: true });
+        document.addEventListener('keydown', enableUrgentSound, { once: true });
+
+        function bankState(title, detail, isError) {
+            return `<div class="content-state${isError ? ' is-error' : ''}" role="status"><span class="content-state-icon">${isError ? '!' : '♡'}</span><strong>${title}</strong><p>${detail}</p></div>`;
+        }
 
         function loadData() {
-            fetch('get_stats.php').then(r=>r.json()).then(d => {
+            fetch('get_stats.php').then(r => {
+                if (!r.ok) throw new Error(`Stats refresh failed (${r.status})`);
+                return r.json();
+            }).then(d => {
                 document.getElementById('stat-blood').innerText = d.total_blood + ' Units';
                 document.getElementById('stat-requests').innerText = d.total_requests;
                 document.getElementById('stat-donations').innerText = d.total_donations;
+                const feedback = document.getElementById('stats-feedback');
+                feedback.hidden = true;
+                feedback.textContent = '';
+            }).catch(error => {
+                console.error('Unable to refresh blood bank stats:', error);
+                const feedback = document.getElementById('stats-feedback');
+                feedback.textContent = 'Live statistics are temporarily unavailable. We will retry shortly.';
+                feedback.hidden = false;
             });
 
-            fetch('get_inventory.php').then(r=>r.json()).then(data => {
+            fetch('get_inventory.php').then(r => {
+                if (!r.ok) throw new Error(`Inventory refresh failed (${r.status})`);
+                return r.json();
+            }).then(data => {
                 currentInventory = data;
                 let html = '';
                 for (let type in data) {
@@ -168,15 +421,47 @@ $user = getCurrentUser();
                     let critical = units < 5;
                     html += `<div class="list-item ${critical?'critical-item':''}"><div class="list-item-left"><div class="blood-badge blood-badge-default">${type}</div><div class="list-item-info"><h4>${type} ${critical?'<span class="badge badge-critical">CRITICAL</span>':''}</h4><p>${units<5?'Low stock':'Healthy stock'}</p></div></div><span class="units-pill">${units} units</span></div>`;
                 }
-                document.getElementById('inventory').innerHTML = html;
+                document.getElementById('inventory').innerHTML = html || bankState('Inventory is empty', 'Available blood units will appear here.');
+                document.getElementById('inventory').setAttribute('aria-busy', 'false');
+            }).catch(error => {
+                console.error('Unable to load inventory:', error);
+                document.getElementById('inventory').innerHTML = bankState('Inventory is temporarily unavailable', 'We will try again shortly.', true);
+                document.getElementById('inventory').setAttribute('aria-busy', 'false');
             });
 
-            fetch('get_donors.php').then(r=>r.json()).then(data => {
+            fetch('get_donors.php').then(r => {
+                if (!r.ok) throw new Error(`Donor refresh failed (${r.status})`);
+                return r.json();
+            }).then(data => {
+                if (!Array.isArray(data)) throw new Error('Unexpected donor response');
                 allDonors = data;
                 filterDonors();
+                ['donor-requests', 'donors'].forEach(id => document.getElementById(id).setAttribute('aria-busy', 'false'));
+            }).catch(error => {
+                console.error('Unable to load donors:', error);
+                allDonors = [];
+                ['donor-requests', 'donors'].forEach(id => {
+                    document.getElementById(id).innerHTML = bankState('Donor records are temporarily unavailable', 'We will try again shortly.', true);
+                    document.getElementById(id).setAttribute('aria-busy', 'false');
+                });
             });
 
-            fetch('get_requests.php').then(r=>r.json()).then(data => { allRequests = data; filterRequests(); });
+            fetch('get_requests.php').then(r => {
+                if (!r.ok) throw new Error(`Request refresh failed (${r.status})`);
+                return r.json();
+            }).then(data => {
+                if (!Array.isArray(data)) throw new Error('Unexpected request response');
+                allRequests = data;
+                filterRequests();
+                updateUrgentSound();
+                ['requests-pending', 'requests-completed'].forEach(id => document.getElementById(id).setAttribute('aria-busy', 'false'));
+            }).catch(error => {
+                console.error('Unable to load blood requests:', error);
+                ['requests-pending', 'requests-completed'].forEach(id => {
+                    document.getElementById(id).innerHTML = bankState('Requests are temporarily unavailable', 'We will try again shortly.', true);
+                    document.getElementById(id).setAttribute('aria-busy', 'false');
+                });
+            });
         }
 
         function filterDonors() {
@@ -211,8 +496,8 @@ $user = getCurrentUser();
                 }
             });
             
-            document.getElementById('donor-requests').innerHTML = pendingHtml || '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No pending requests</p>';
-            document.getElementById('donors').innerHTML = completedHtml || '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No completed donors</p>';
+            document.getElementById('donor-requests').innerHTML = pendingHtml || bankState('No pending donor requests', 'New donation pledges will appear here.');
+            document.getElementById('donors').innerHTML = completedHtml || bankState('No completed donors yet', 'Confirmed donation records will appear here.');
         }
 
         function filterRequests() {
@@ -240,16 +525,14 @@ $user = getCurrentUser();
                 }
             });
 
-            document.getElementById('requests-pending').innerHTML = pendingHtml || '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No active requests</p>';
-            document.getElementById('requests-completed').innerHTML = completedHtml || '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No completed requests</p>';
+            document.getElementById('requests-pending').innerHTML = pendingHtml || bankState('No active requests', 'Requests that need attention will appear here.');
+            document.getElementById('requests-completed').innerHTML = completedHtml || bankState('No completed requests yet', 'Resolved requests will be listed here.');
+            updateUrgentSound();
         }
 
         function markCompleted(id, bloodType, units) {
-            if(!confirm(`Approve emergency blood request #${id}? This will deduct ${units} units of ${bloodType} from inventory.`)) {
-                return;
-            }
-
-            fetch('update_request_status.php', { 
+            openActionConfirm(`Approve emergency blood request #${id}? This will deduct ${units} units of ${bloodType} from inventory.`, () => {
+            fetch('update_request_status.php', {
                 method: 'POST', 
                 headers: {'Content-Type': 'application/x-www-form-urlencoded'}, 
                 body: `id=${id}&status=completed&deduct_blood=${encodeURIComponent(bloodType)}&deduct_units=${units}` 
@@ -267,9 +550,11 @@ $user = getCurrentUser();
                 console.error("markCompleted parse error:", err);
                 loadData();
             });
+            });
         }
 
         function showApprovalModal(data, bloodType, units) {
+            const notif = data.notification || {};
             let emailStatus = '';
             if (notif.recipient_email) {
                 if (notif.email_status === 'sent') {
@@ -339,13 +624,13 @@ $user = getCurrentUser();
         }
 
         function confirmDonation(id) {
-            if(confirm('Confirm that this user has successfully donated? This will increment your inventory.')) {
+            openActionConfirm('Confirm that this user has successfully donated? This will increment your inventory.', () => {
                 fetch('update_donation_status.php', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:`donation_id=${id}&action=confirm` })
                 .then(r=>r.json()).then(d => { 
                     if(!d.success) alert(d.error || 'Unknown error'); 
                     else loadData(); 
                 });
-            }
+            });
         }
 
         function openInventoryModal() {

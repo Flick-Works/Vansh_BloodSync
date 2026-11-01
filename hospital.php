@@ -18,10 +18,10 @@ if ($res) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hospital Portal — BloodSync</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
 </head>
 <body>
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
         <a href="index.html" class="navbar-brand">
             <div class="logo">🩸</div>
             BloodSync
@@ -29,7 +29,7 @@ if ($res) {
         <div class="navbar-actions">
             <a href="centers.php" class="nav-btn nav-btn-highlight">📍 Find Centers</a>
             <span class="nav-btn" style="color: var(--text-muted); cursor: default;">🚑 <?php echo htmlspecialchars($user['name']); ?></span>
-            <a href="logout.php" class="nav-btn nav-btn-ghost">Logout</a>
+            <a href="logout.php" id="logoutLink" class="nav-btn nav-btn-ghost" onclick="openLogoutModal(event);">Logout</a>
         </div>
     </nav>
 
@@ -98,8 +98,8 @@ if ($res) {
                     <h2><span class="card-header-icon">⏳</span> Active Requests</h2>
                 </div>
                 <div class="card-body">
-                    <div id="requests-active" class="list-container">
-                        <p style="color:var(--text-muted);text-align:center;padding:40px 0;">Loading...</p>
+                    <div id="requests-active" class="list-container" aria-live="polite" aria-busy="true">
+                        <div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading active requests</strong><p>Refreshing your requests.</p></div>
                     </div>
                 </div>
             </div>
@@ -109,25 +109,98 @@ if ($res) {
                     <h2><span class="card-header-icon">✅</span> Past Requests</h2>
                 </div>
                 <div class="card-body">
-                    <div id="requests-completed" class="list-container">
-                        <p style="color:var(--text-muted);text-align:center;padding:40px 0;">Loading...</p>
+                    <div id="requests-completed" class="list-container" aria-live="polite" aria-busy="true">
+                        <div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading past requests</strong><p>Refreshing your requests.</p></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
+    <div id="logoutModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" onclick="closeLogoutModal(event)">
+        <div class="logout-dialog" onclick="event.stopPropagation()">
+            <div class="logout-icon">↪</div>
+            <h2 id="logoutTitle">Leave BloodSync?</h2>
+            <p>Your session will end and you will need to sign in again to access your dashboard.</p>
+            <div class="logout-actions">
+                <button type="button" class="logout-cancel" onclick="closeLogoutModal()">Stay signed in</button>
+                <button type="button" class="logout-confirm" onclick="confirmLogout()">Log out</button>
+            </div>
+        </div>
+    </div>
+    <div id="actionConfirmModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" onclick="closeActionConfirm(event)">
+        <div class="logout-dialog" onclick="event.stopPropagation()">
+            <div class="logout-icon">!</div>
+            <h2 id="actionConfirmTitle">Confirm action</h2>
+            <p id="actionConfirmMessage"></p>
+            <div class="logout-actions">
+                <button type="button" class="logout-cancel" onclick="closeActionConfirm()">Cancel</button>
+                <button type="button" class="logout-confirm" onclick="runConfirmedAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        window.alert = function(message) {
+            const overlay = document.createElement('div');
+            overlay.className = 'app-alert';
+            overlay.innerHTML = `<div class="app-alert-dialog"><div class="app-alert-icon">!</div><h2>BloodSync Notice</h2><p></p><button type="button">Got it</button></div>`;
+            overlay.querySelector('p').textContent = message;
+            overlay.querySelector('button').onclick = () => overlay.remove();
+            overlay.onclick = event => { if (event.target === overlay) overlay.remove(); };
+            document.body.appendChild(overlay);
+            overlay.querySelector('button').focus();
+        };
+
+        function openLogoutModal(event) {
+            event.preventDefault();
+            document.getElementById('logoutModal').classList.add('is-open');
+            document.querySelector('.logout-cancel').focus();
+        }
+        function closeLogoutModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('logoutModal').classList.remove('is-open');
+        }
+        function confirmLogout() { window.location.href = 'logout.php'; }
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') closeLogoutModal(); });
+        let pendingAction = null;
+        function openActionConfirm(message, action) {
+            pendingAction = action;
+            document.getElementById('actionConfirmMessage').textContent = message;
+            document.getElementById('actionConfirmModal').classList.add('is-open');
+            document.querySelector('#actionConfirmModal .logout-cancel').focus();
+        }
+        function closeActionConfirm(event) {
+            if (event && event.target !== event.currentTarget) return;
+            pendingAction = null;
+            document.getElementById('actionConfirmModal').classList.remove('is-open');
+        }
+        function runConfirmedAction() {
+            const action = pendingAction;
+            closeActionConfirm();
+            if (action) action();
+        }
+
+        function setRequestState(containerId, type, title, detail) {
+            const container = document.getElementById(containerId);
+            const icon = type === 'loading' ? '<span class="state-spinner"></span>' : (type === 'error' ? '!' : '♡');
+            container.innerHTML = `<div class="content-state is-${type}" role="status"><span class="content-state-icon">${icon}</span><strong>${title}</strong><p>${detail}</p></div>`;
+        }
+
         function loadHospitalRequests() {
             fetch('get_requests.php?scope=mine')
-                .then(r => r.json())
+                .then(r => {
+                    if (!r.ok) throw new Error(`Request refresh failed (${r.status})`);
+                    return r.json();
+                })
                 .then(data => {
+                    if (!Array.isArray(data)) throw new Error('Unexpected request response');
                     let activeHtml = '';
                     let completedHtml = '';
                     data.forEach(req => {
                         let badgeClass = req.status==='pending'?'badge-pending':(req.status==='completed'?'badge-completed':'badge-received');
                         let urgentClass = req.is_urgent == 1 ? 'urgent-item' : '';
-                        let markReceivedBtn = req.status === 'completed' ? `<button class="btn btn-success btn-sm" style="margin-left:8px; width:auto; padding:4px 10px; font-size:12px;" onclick="markReceived(${req.id})">✓ Mark Received</button>` : '';
+                        let markReceivedBtn = req.status === 'completed' && req.requester_type === 'hospital' ? `<button class="btn btn-success btn-sm" style="margin-left:8px; width:auto; padding:4px 10px; font-size:12px;" onclick="markReceived(${req.id})">✓ Mark Received</button>` : '';
                         let locBadge = (req.latitude && req.longitude) 
                             ? `<a href="request_details.php?id=${req.id}" target="_blank" class="badge" style="background:#e0f2fe; color:#0369a1; text-decoration:none; margin-left:6px; font-weight:600;" title="${req.location_address || 'View on Map'}">📍 Map</a>` 
                             : '';
@@ -155,13 +228,22 @@ if ($res) {
                             completedHtml += itemHtml;
                         }
                     });
-                    document.getElementById('requests-active').innerHTML = activeHtml || '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No active requests.</p>';
-                    document.getElementById('requests-completed').innerHTML = completedHtml || '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No past requests.</p>';
+                    document.getElementById('requests-active').innerHTML = activeHtml || '<div class="content-state" role="status"><span class="content-state-icon">♡</span><strong>You are all caught up</strong><p>New active requests will appear here.</p></div>';
+                    document.getElementById('requests-completed').innerHTML = completedHtml || '<div class="content-state" role="status"><span class="content-state-icon">✓</span><strong>No past requests yet</strong><p>Completed requests will be listed here.</p></div>';
+                    document.getElementById('requests-active').setAttribute('aria-busy', 'false');
+                    document.getElementById('requests-completed').setAttribute('aria-busy', 'false');
+                })
+                .catch(error => {
+                    console.error('Unable to refresh hospital requests:', error);
+                    ['requests-active', 'requests-completed'].forEach(id => {
+                        setRequestState(id, 'error', 'Requests are temporarily unavailable', 'We will try again shortly.');
+                        document.getElementById(id).setAttribute('aria-busy', 'false');
+                    });
                 });
         }
 
         function markReceived(id) {
-            if (confirm('Confirm receipt of these blood units at your hospital?')) {
+            openActionConfirm('Confirm receipt of these blood units at your hospital?', () => {
                 fetch('update_request_status.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -170,8 +252,9 @@ if ($res) {
                     if (res.includes('Error')) alert(res);
                     else loadHospitalRequests();
                 }).catch(err => alert('Network error: ' + err));
-            }
+            });
         }
+
 
         loadHospitalRequests();
         setInterval(loadHospitalRequests, 3000);
@@ -340,6 +423,5 @@ if ($res) {
             }
         }, 3500);
     </script>
-    <?php echo renderGoogleMapsScript('initHospMap'); ?>
 </body>
 </html>

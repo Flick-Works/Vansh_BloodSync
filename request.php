@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'db.php';
+require_once 'error_page.php';
 
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.html');
@@ -18,6 +19,15 @@ $is_urgent = isset($_POST['is_urgent']) ? 1 : 0;
 $latitude = (isset($_POST['latitude']) && $_POST['latitude'] !== '' && is_numeric($_POST['latitude'])) ? (float)$_POST['latitude'] : null;
 $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '' && is_numeric($_POST['longitude'])) ? (float)$_POST['longitude'] : null;
 $location_address = trim($_POST['location_address'] ?? '');
+$sessionRole = $_SESSION['role'] ?? '';
+
+$centerStmt = $db->prepare("SELECT role FROM users WHERE id = ?");
+$centerStmt->bind_param("i", $center_id);
+$centerStmt->execute();
+$centerRow = $centerStmt->get_result()->fetch_assoc();
+if (!$centerRow || $centerRow['role'] !== 'bank' || ($requester_type === 'hospital' && $sessionRole !== 'hospital') || ($requester_type !== 'hospital' && $sessionRole !== 'user')) {
+    showBloodSyncError("Requests can only be sent to registered blood banks.", $requester_type === 'hospital' ? 'hospital.php' : 'user.php');
+}
 
 // Strict Server-Side Validation: Ensure coordinates are valid geographic ranges
 if ($latitude !== null && ($latitude < -90.0 || $latitude > 90.0)) {
@@ -43,7 +53,7 @@ $redirect = $requester_type == 'hospital' ? 'hospital.php' : 'user.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Request Submitted — BloodSync</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
 </head>
 <body>
     <div class="success-page">

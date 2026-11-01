@@ -22,7 +22,8 @@ function getCurrentUser() {
         'name' => $_SESSION['user_name'] ?? '',
         'email' => $_SESSION['user_email'] ?? '',
         'role' => $_SESSION['role'] ?? '',
-        'phone' => $_SESSION['user_phone'] ?? ''
+        'phone' => $_SESSION['user_phone'] ?? '',
+        'age' => $_SESSION['user_age'] ?? ''
     ];
 }
 ?>

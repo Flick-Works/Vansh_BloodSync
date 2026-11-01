@@ -19,17 +19,18 @@ function getDashboardLink($role) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Find Blood Centers — BloodSync</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
     <style>
         .filter-bar {
             background: var(--surface);
-            padding: 16px;
-            border-radius: var(--radius-lg);
+            padding: 18px;
+            border-radius: 18px;
             border: 1px solid var(--border);
             display: flex;
             gap: 12px;
             margin-bottom: 24px;
             align-items: center;
+            box-shadow: var(--shadow-sm);
         }
         .filter-bar input, .filter-bar select {
             flex: 1;
@@ -42,17 +43,18 @@ function getDashboardLink($role) {
         .center-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 20px;
-            transition: all 0.2s;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
         .center-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-3px);
             box-shadow: var(--shadow-md);
-            border-color: var(--primary-light);
+            border-color: #d8c6b7;
         }
         .center-header {
             display: flex;
@@ -71,8 +73,8 @@ function getDashboardLink($role) {
             font-weight: 600;
             text-transform: uppercase;
         }
-        .role-bank { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
-        .role-hospital { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .role-bank { background: var(--accent-light); color: #80623b; }
+        .role-hospital { background: var(--success-bg); color: var(--success); }
         
         .center-info {
             color: var(--text-secondary);
@@ -99,7 +101,7 @@ function getDashboardLink($role) {
     </style>
 </head>
 <body>
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
         <a href="index.html" class="navbar-brand">
             <div class="logo">🩸</div>
             BloodSync
@@ -122,8 +124,10 @@ function getDashboardLink($role) {
         </div>
 
         <div class="filter-bar">
-            <input type="text" id="searchInput" class="form-input" placeholder="Search by name or area...">
-            <select id="cityFilter" class="form-select">
+            <div class="search-field">
+                <input type="text" id="searchInput" class="form-input" placeholder="Search by name or area..." aria-label="Search centers by name or area">
+            </div>
+            <select id="cityFilter" class="form-select" aria-label="Filter centers by city">
                 <option value="All">All Cities</option>
                 <option value="Ahmedabad">Ahmedabad</option>
                 <option value="Surat">Surat</option>
@@ -131,25 +135,45 @@ function getDashboardLink($role) {
                 <option value="Rajkot">Rajkot</option>
                 <option value="Mumbai">Mumbai</option>
             </select>
-            <button class="btn btn-primary" onclick="loadCenters()">Search</button>
+            <button class="btn btn-primary" id="searchButton" type="button" onclick="loadCenters()">Search</button>
         </div>
 
-        <div class="grid-3" id="centersGrid">
-            <p style="color:var(--text-muted);text-align:center;grid-column: 1 / -1;padding:40px 0;">Loading centers...</p>
+        <div class="grid-3" id="centersGrid" aria-live="polite" aria-busy="true">
+            <div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Finding nearby centers</strong><p>Gathering blood banks and hospitals for you.</p></div>
         </div>
     </div>
 
     <script>
+        let latestCenterRequest = 0;
+
+        function setCentersState(type, title, detail) {
+            const grid = document.getElementById('centersGrid');
+            const icons = { loading: '<span class="state-spinner"></span>', empty: '⌖', error: '!' };
+            const retry = type === 'error' ? '<button type="button" class="state-retry" onclick="loadCenters()">Try again</button>' : '';
+            grid.innerHTML = `<div class="content-state is-${type}" role="status"><span class="content-state-icon">${icons[type]}</span><strong>${title}</strong><p>${detail}</p>${retry}</div>`;
+        }
+
         function loadCenters() {
             const city = document.getElementById('cityFilter').value;
             const search = document.getElementById('searchInput').value;
+            const requestId = ++latestCenterRequest;
+            const searchButton = document.getElementById('searchButton');
+            searchButton.disabled = true;
+            searchButton.setAttribute('aria-busy', 'true');
+            document.getElementById('centersGrid').setAttribute('aria-busy', 'true');
+            setCentersState('loading', 'Finding nearby centers', 'Gathering blood banks and hospitals for you.');
             
             fetch(`get_centers.php?city=${encodeURIComponent(city)}&search=${encodeURIComponent(search)}`)
-                .then(r => r.json())
+                .then(r => {
+                    if (!r.ok) throw new Error(`Center search failed (${r.status})`);
+                    return r.json();
+                })
                 .then(data => {
+                    if (!Array.isArray(data)) throw new Error('Unexpected center search response');
+                    if (requestId !== latestCenterRequest) return;
                     const grid = document.getElementById('centersGrid');
                     if (data.length === 0) {
-                        grid.innerHTML = '<p style="color:var(--text-muted);text-align:center;grid-column: 1 / -1;padding:40px 0;">No centers found matching your criteria.</p>';
+                        setCentersState('empty', 'No centers found', 'Try another search or choose a different city.');
                         return;
                     }
                     
@@ -206,6 +230,17 @@ function getDashboardLink($role) {
                         `;
                     });
                     grid.innerHTML = html;
+                })
+                .catch(error => {
+                    if (requestId !== latestCenterRequest) return;
+                    console.error('Unable to load blood centers:', error);
+                    setCentersState('error', 'We could not load centers', 'Check your connection, then try the search again.');
+                })
+                .finally(() => {
+                    if (requestId !== latestCenterRequest) return;
+                    searchButton.disabled = false;
+                    searchButton.removeAttribute('aria-busy');
+                    document.getElementById('centersGrid').setAttribute('aria-busy', 'false');
                 });
         }
 

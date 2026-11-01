@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'db.php';
+require_once 'error_page.php';
 
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.html');
@@ -10,16 +11,25 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = (int)$_SESSION['user_id'];
 $name = trim($_POST['name'] ?? '');
 $phone = trim($_POST['phone'] ?? '');
+$age = 0;
 $blood_type = trim($_POST['blood_type'] ?? '');
 $units = (int)($_POST['units'] ?? 0);
 $center_id = (int)($_POST['center_id'] ?? 0);
 
-if ($user_id <= 0 || $center_id <= 0 || $units <= 0 || empty($name) || empty($blood_type)) {
-    die("Error: Invalid donation parameters.");
+$ageStmt = $db->prepare("SELECT age FROM users WHERE id = ?");
+$ageStmt->bind_param("i", $user_id);
+$ageStmt->execute();
+$ageResult = $ageStmt->get_result();
+if ($ageRow = $ageResult->fetch_assoc()) {
+    $age = (int)($ageRow['age'] ?? 0);
 }
 
-$stmt = $db->prepare("INSERT INTO donations (user_id, center_id, name, phone, blood_type, units) VALUES (?, ?, ?, ?, ?, ?)");
-$stmt->bind_param("iisssi", $user_id, $center_id, $name, $phone, $blood_type, $units);
+if ($user_id <= 0 || $center_id <= 0 || $units <= 0 || empty($name) || empty($blood_type)) {
+    showBloodSyncError("Please complete the donation form before submitting.", 'user.php');
+}
+
+$stmt = $db->prepare("INSERT INTO donations (user_id, center_id, name, phone, age, blood_type, units) VALUES (?, ?, ?, ?, ?, ?, ?)");
+$stmt->bind_param("iissisi", $user_id, $center_id, $name, $phone, $age, $blood_type, $units);
 $stmt->execute();
 
 $redirect = isset($_POST['redirect']) ? $_POST['redirect'] : 'user.php';
@@ -30,7 +40,7 @@ $redirect = isset($_POST['redirect']) ? $_POST['redirect'] : 'user.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Donation Pledge Successful — BloodSync</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
 </head>
 <body>
     <div class="success-page">

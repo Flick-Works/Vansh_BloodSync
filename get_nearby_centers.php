@@ -34,7 +34,7 @@ $distFormula = "ROUND((6371 * acos(least(1.0, cos(radians($lat)) * cos(radians(C
 $query = "SELECT u.id, u.name, u.role, u.city, u.address, u.phone, u.latitude, u.longitude,
                  $distFormula as distance_km
           FROM users u
-          WHERE u.role IN ('bank', 'hospital')
+          WHERE u.role = 'bank'
             AND u.latitude IS NOT NULL 
             AND u.longitude IS NOT NULL
           HAVING distance_km <= $radiusKm

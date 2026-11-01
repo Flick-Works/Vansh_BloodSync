@@ -11,8 +11,11 @@ $typeFilter = isset($_GET['type']) ? $db->real_escape_string($_GET['type']) : ''
 
 $where = "1=1";
 
+// Hospital dashboards need both requests they submitted and requests routed to them.
+if ($scope === 'hospital' && $userId > 0) {
+    $where .= " AND (r.user_id = $userId OR r.center_id = $userId)";
 // If scope=mine, show only current user's requests
-if ($scope === 'mine' && $userId > 0) {
+} elseif ($scope === 'mine' && $userId > 0) {
     $where .= " AND r.user_id = $userId";
 } else {
     // Show requests destined for this center

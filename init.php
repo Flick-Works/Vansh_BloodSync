@@ -1,4 +1,9 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Database initialization is available only from the command line.');
+}
+
 $serverConn = new mysqli("localhost", "root", "");
 if ($serverConn->connect_error) {
     die("Connection failed: " . $serverConn->connect_error);
@@ -24,6 +29,8 @@ $db->query("CREATE TABLE users (
     email VARCHAR(100) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     phone VARCHAR(20),
+    date_of_birth DATE NULL,
+    age TINYINT UNSIGNED NULL,
     role ENUM('user', 'hospital', 'bank') NOT NULL,
     city VARCHAR(100),
     address TEXT,
@@ -39,6 +46,7 @@ $db->query("CREATE TABLE donations (
     center_id INT NOT NULL,
     name VARCHAR(100),
     phone VARCHAR(20),
+    age TINYINT UNSIGNED NULL,
     blood_type VARCHAR(10),
     units INT,
     status ENUM('pending', 'completed') DEFAULT 'pending',
@@ -176,9 +184,15 @@ foreach ($users as $u) {
     $insUserStmt->bind_param("sssssssdd", $u[0], $u[1], $demoPass, $u[2], $u[3], $u[4], $u[5], $lat, $lng);
     $insUserStmt->execute();
     $userId = $db->insert_id;
+
+    if ($u[1] === 'user@bloodsync.com') {
+        $demoDob = '2006-07-20';
+        $demoAge = 20;
+        $db->query("UPDATE users SET date_of_birth = '$demoDob', age = $demoAge WHERE id = $userId");
+    }
     
-    // Seed healthy inventory for each center
-    if ($u[3] === 'bank' || $u[3] === 'hospital') {
+    // Only blood banks own inventory; hospitals receive approved supplies.
+    if ($u[3] === 'bank') {
         $types = ['O+', 'A+', 'B+', 'AB+', 'O-', 'A-', 'B-', 'AB-'];
         foreach ($types as $type) {
             $units = rand(4, 25);

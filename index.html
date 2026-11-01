@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BloodSync — Save Lives</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
 </head>
 <body>
     <!-- NAVBAR -->
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
         <a href="index.html" class="navbar-brand">
             <div class="logo">🩸</div>
             BloodSync
@@ -21,41 +21,79 @@
         </div>
     </nav>
 
-    <!-- HERO -->
-    <div class="page-wrapper">
-        <section class="hero animate-in" style="padding: 0; background: none; margin-bottom: 40px; box-shadow: none;">
-            <div class="hero-banner">
-                <img src="banner.png" alt="BloodSync Donate Blood. Save Lives." style="width: 100%; height: auto; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); display: block;">
+    <main class="landing-page">
+        <section class="landing-hero">
+            <div class="landing-copy animate-in">
+                <div class="landing-eyebrow"><span class="eyebrow-line"></span> A better way to give, find, and save</div>
+                <h1>When it matters most,<br><span>we bring people together.</span></h1>
+                <p class="landing-lede">One thoughtful connection can change everything. BloodSync brings donors, hospitals, and blood banks together around the care someone needs right now.</p>
+                <div class="landing-actions">
+                    <a href="register.html?role=user" class="landing-primary-action">Become a donor <span aria-hidden="true">↗</span></a>
+                    <a href="centers.php" class="landing-secondary-action"><span aria-hidden="true">⌖</span> Find a blood center</a>
+                </div>
+                <div class="landing-reassurance">
+                    <span class="reassurance-mark" aria-hidden="true">✳</span>
+                    <span><strong>Care, made more connected.</strong><br>For donors, patients, and the teams behind every donation.</span>
+                </div>
             </div>
-            <div style="text-align: center; margin-top: 24px; max-width: 800px; margin-left: auto; margin-right: auto;">
-                <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.6;">A modern platform connecting blood donors, hospitals, and blood banks. Donate, request, and manage blood inventory — all in one place.</p>
+
+            <div class="landing-visual animate-in" aria-label="BloodSync connects donors and care teams">
+                <div class="visual-orbit orbit-one"></div>
+                <div class="visual-orbit orbit-two"></div>
+                <div class="visual-topline"><span class="live-indicator"></span> A community that shows up</div>
+                <div class="visual-art">
+                    <img src="banner.png" alt="Blood donation connecting donors with patients">
+                </div>
+                <div class="visual-caption">
+                    <span class="caption-icon" aria-hidden="true">♥</span>
+                    <span><strong>Every donation means more</strong><small>A little of your time. A lasting difference.</small></span>
+                    <span class="caption-arrow" aria-hidden="true">↗</span>
+                </div>
+                <div class="visual-stamp" aria-hidden="true"><span>GIVE</span><strong>HOPE</strong><i>•</i><span>TOGETHER</span></div>
+            </div>
+            <div class="hero-index" aria-hidden="true"><span>01</span> / A LIFE-SAVING CONNECTION</div>
+        </section>
+
+        <section class="landing-impact" aria-label="BloodSync brings the blood donation community together">
+            <div class="impact-label"><span>MORE THAN A MATCH</span><strong>Care moves<br>when we do.</strong></div>
+            <div class="impact-item"><span class="impact-number">01</span><span class="impact-icon" aria-hidden="true">♡</span><div><strong>People first</strong><p>Make it easier to take the next step when someone needs support.</p></div></div>
+            <div class="impact-item"><span class="impact-number">02</span><span class="impact-icon" aria-hidden="true">⌁</span><div><strong>Connected care</strong><p>Bring donors and the care teams coordinating supply closer together.</p></div></div>
+            <div class="impact-item"><span class="impact-number">03</span><span class="impact-icon" aria-hidden="true">✳</span><div><strong>Everyday impact</strong><p>Turn a generous act into meaningful support for your community.</p></div></div>
+        </section>
+
+        <section class="landing-portals" aria-labelledby="portalHeading">
+            <div class="portal-section-heading">
+                <div><span class="section-kicker">YOUR PLACE IN THE LIFELINE</span><h2 id="portalHeading">One community.<br><span>Three ways to make a difference.</span></h2></div>
+                <p>Choose your space and get straight to what matters.</p>
+            </div>
+            <div class="portal-grid">
+                <a href="login.html?role=user" class="portal-card portal-card-donor">
+                    <div class="portal-card-top"><span class="portal-icon portal-icon-user">♡</span><span class="portal-card-number">01 / DONOR</span></div>
+                    <h3>Give a little.<br>Mean a lot.</h3>
+                    <p>Make a donation or find support for yourself and the people you care about.</p>
+                    <span class="portal-link">Enter donor space <span aria-hidden="true">↗</span></span>
+                </a>
+                <a href="login.html?role=hospital" class="portal-card portal-card-hospital">
+                    <div class="portal-card-top"><span class="portal-icon portal-icon-hospital">✚</span><span class="portal-card-number">02 / HOSPITAL</span></div>
+                    <h3>Care can't<br>wait.</h3>
+                    <p>Request blood for your patients and keep track of every request in one place.</p>
+                    <span class="portal-link">Enter hospital space <span aria-hidden="true">↗</span></span>
+                </a>
+                <a href="login.html?role=bank" class="portal-card portal-card-bank">
+                    <div class="portal-card-top"><span class="portal-icon portal-icon-bank">⌂</span><span class="portal-card-number">03 / BLOOD BANK</span></div>
+                    <h3>Keep care<br>in motion.</h3>
+                    <p>Coordinate inventory, review requests, and connect your center with donors.</p>
+                    <span class="portal-link">Enter blood bank space <span aria-hidden="true">↗</span></span>
+                </a>
             </div>
         </section>
 
-        <!-- PORTAL CARDS -->
-        <div class="portal-grid">
-            <a href="login.html?role=user" class="portal-card delay-1">
-                <div class="portal-icon portal-icon-user">👤</div>
-                <h3>User Portal</h3>
-                <p>Donate blood or request blood for personal emergencies.</p>
-                <div class="portal-arrow">Sign in as User →</div>
-            </a>
-
-            <a href="login.html?role=hospital" class="portal-card delay-2">
-                <div class="portal-icon portal-icon-hospital">🚑</div>
-                <h3>Hospital Portal</h3>
-                <p>Request blood units for patients and track supply status.</p>
-                <div class="portal-arrow">Sign in as Hospital →</div>
-            </a>
-
-            <a href="login.html?role=bank" class="portal-card delay-3">
-                <div class="portal-icon portal-icon-bank">🏥</div>
-                <h3>Blood Bank Portal</h3>
-                <p>Manage inventory, approve requests, and view donor records.</p>
-                <div class="portal-arrow">Sign in as Blood Bank →</div>
-            </a>
-        </div>
-    </div>
+        <section class="landing-closing">
+            <div><span class="section-kicker">WHEN YOU'RE READY</span><h2>Someone out there<br>could use <em>your help.</em></h2></div>
+            <div class="closing-actions"><p>Start with one small step. Find a center near you or check blood type compatibility.</p><a href="centers.php">Explore blood centers <span aria-hidden="true">↗</span></a></div>
+            <span class="closing-flower" aria-hidden="true">✳</span>
+        </section>
+    </main>
 
     <!-- Eligibility Modal -->
     <div id="eligibilityModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:1001; align-items:center; justify-content:center;">

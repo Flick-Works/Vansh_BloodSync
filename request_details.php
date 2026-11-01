@@ -46,7 +46,7 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blood Request #<?php echo $req['id']; ?> Location — BloodSync</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
     <style>
         .details-grid {
             display: grid;
@@ -65,14 +65,14 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
             border-radius: var(--radius-lg);
             border: 1px solid var(--border);
             overflow: hidden;
-            background: #f1f5f9;
+            background: #f5f1eb;
             position: relative;
         }
         .map-error-banner {
             display: none;
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
             border-radius: var(--radius-sm);
             padding: 12px 16px;
             font-size: 0.9rem;
