@@ -147,22 +147,27 @@ function sendSmsNotification($phone, $message) {
  * or falls back cleanly to PHP mail() / local database logging.
  */
 function sendEmailNotification($to, $subject, $htmlBody, $replyTo = '') {
-    $smtpHost = env('SMTP_HOST', '');
-    $smtpPort = (int)env('SMTP_PORT', 587);
-    $smtpUser = env('SMTP_USER', '');
-    $smtpPass = env('SMTP_PASS', '');
+    $smtpHost   = env('SMTP_HOST', '');
+    $smtpPort   = (int)env('SMTP_PORT', 587);
+    $smtpUser   = env('SMTP_USER', '');
+    $smtpPass   = env('SMTP_PASS', '');
     $smtpSecure = env('SMTP_SECURE', ($smtpPort == 465 ? 'ssl' : 'tls'));
-    $fromEmail = env('SMTP_FROM', 'no-reply@bloodsync.com');
-    $fromName = env('SMTP_FROM_NAME', 'BloodSync Emergency Network');
+    $fromEmail  = env('SMTP_FROM', 'no-reply@bloodsync.com');
+    $fromName   = env('SMTP_FROM_NAME', 'BloodSync Emergency Network');
+
+    // Sanitize subject and reply-to to prevent email header injection
+    $subject = str_replace(["\r", "\n"], '', $subject);
+    $replyTo = str_replace(["\r", "\n"], '', $replyTo);
+    $to      = str_replace(["\r", "\n"], '', $to);
 
     // 1. Direct Authenticated SMTP if host is provided
     if (!empty($smtpHost)) {
         $timeout = 15;
         $context = stream_context_create([
             'ssl' => [
-                'verify_peer' => false,
-                'verify_peer_name' => false,
-                'allow_self_signed' => true
+                'verify_peer'       => true,
+                'verify_peer_name'  => true,
+                'allow_self_signed' => false,
             ]
         ]);
 

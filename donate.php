@@ -1,20 +1,30 @@
 <?php
-session_start();
+// ============================================================
+// BloodSync — Donation Pledge Handler
+// ============================================================
+require_once 'session_check.php';
+requireLogin(['user']);
 require_once 'db.php';
 require_once 'error_page.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.html');
-    exit;
+// CSRF protection
+$csrf_token = $_POST['csrf_token'] ?? '';
+if (!validateCsrfToken($csrf_token)) {
+    showBloodSyncError("Invalid or expired request token. Please go back and try again.", 'user.php');
 }
 
-$user_id = (int)$_SESSION['user_id'];
-$name = trim($_POST['name'] ?? '');
-$phone = trim($_POST['phone'] ?? '');
-$age = 0;
+$user_id    = (int)$_SESSION['user_id'];
+$name       = trim($_POST['name'] ?? '');
+$phone      = trim($_POST['phone'] ?? '');
+$age        = 0;
 $blood_type = trim($_POST['blood_type'] ?? '');
-$units = (int)($_POST['units'] ?? 0);
-$center_id = (int)($_POST['center_id'] ?? 0);
+$units      = (int)($_POST['units'] ?? 0);
+$center_id  = (int)($_POST['center_id'] ?? 0);
+
+// Whitelist redirect to prevent open-redirect and javascript: URI injection
+$allowed_redirects = ['user.php', 'hospital.php', 'bank.php'];
+$redirect_raw      = trim($_POST['redirect'] ?? '');
+$redirect          = in_array($redirect_raw, $allowed_redirects, true) ? $redirect_raw : 'user.php';
 
 $ageStmt = $db->prepare("SELECT age FROM users WHERE id = ?");
 $ageStmt->bind_param("i", $user_id);
@@ -27,12 +37,6 @@ if ($ageRow = $ageResult->fetch_assoc()) {
 if ($user_id <= 0 || $center_id <= 0 || $units <= 0 || empty($name) || empty($blood_type)) {
     showBloodSyncError("Please complete the donation form before submitting.", 'user.php');
 }
-
-$stmt = $db->prepare("INSERT INTO donations (user_id, center_id, name, phone, age, blood_type, units) VALUES (?, ?, ?, ?, ?, ?, ?)");
-$stmt->bind_param("iissisi", $user_id, $center_id, $name, $phone, $age, $blood_type, $units);
-$stmt->execute();
-
-$redirect = isset($_POST['redirect']) ? $_POST['redirect'] : 'user.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -44,6 +48,12 @@ $redirect = isset($_POST['redirect']) ? $_POST['redirect'] : 'user.php';
     <link rel="stylesheet" href="ruby-glass.css?v=8">
 </head>
 <body>
+<?php
+// Insert donation AFTER headers are sent (no output buffering issues)
+$stmt = $db->prepare("INSERT INTO donations (user_id, center_id, name, phone, age, blood_type, units) VALUES (?, ?, ?, ?, ?, ?, ?)");
+$stmt->bind_param("iissisi", $user_id, $center_id, $name, $phone, $age, $blood_type, $units);
+$stmt->execute();
+?>
     <div class="success-page">
         <div class="success-box animate-in">
             <div class="success-icon" style="background: var(--warning-bg); color: var(--warning);">⏳</div>

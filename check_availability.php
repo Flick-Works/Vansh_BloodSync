@@ -12,8 +12,11 @@ $hasCoords = (isset($_GET['lat']) && $_GET['lat'] !== '' && is_numeric($_GET['la
 $lat = $hasCoords ? (float)$_GET['lat'] : null;
 $lng = $hasCoords ? (float)$_GET['lng'] : null;
 
-// Require blood type and units, and at least city OR coordinates
-if (!$bloodType || $units <= 0 || (!$city && !$hasCoords)) {
+// Whitelist valid blood types
+$validBloodTypes = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+
+// Require valid blood type and units, and at least city OR coordinates
+if (!$bloodType || !in_array($bloodType, $validBloodTypes, true) || $units <= 0 || (!$city && !$hasCoords)) {
     echo json_encode([]);
     exit;
 }

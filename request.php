@@ -1,11 +1,13 @@
 <?php
-session_start();
+require_once 'session_check.php';
+requireLogin(['user', 'hospital']);
 require_once 'db.php';
 require_once 'error_page.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.html');
-    exit;
+// CSRF protection
+$csrf_token = $_POST['csrf_token'] ?? '';
+if (!validateCsrfToken($csrf_token)) {
+    showBloodSyncError("Invalid or expired request token. Please go back and try again.", 'user.php');
 }
 
 $user_id = (int)$_SESSION['user_id'];

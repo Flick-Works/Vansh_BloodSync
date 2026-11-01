@@ -2,6 +2,7 @@
 require_once 'session_check.php';
 requireLogin(['user']);
 $user = getCurrentUser();
+$csrfToken = generateCsrfToken();
 require_once 'db.php';
 require_once 'config.php';
 $ageResult = $db->query("SELECT age FROM users WHERE id = " . (int)$user['id']);
@@ -363,6 +364,7 @@ sort($cities);
                 </div>
                 <div class="card-body" style="max-height: none; overflow: visible;">
                     <form method="POST" action="donate.php">
+                        <?php echo csrfField(); ?>
                         <input type="hidden" name="redirect" value="user.php">
                         <div class="form-group">
                             <label class="form-label">Your Name</label>
@@ -558,6 +560,20 @@ sort($cities);
     </div>
 
     <script>
+        // CSRF token for authenticated requests
+        const CSRF_TOKEN = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>';
+
+        // Utility: safely escape text before inserting into innerHTML
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         window.alert = function(message) {
             const overlay = document.createElement('div');
             overlay.className = 'app-alert';
@@ -665,6 +681,7 @@ sort($cities);
             form.action = 'request.php';
             
             let fields = {
+                'csrf_token': CSRF_TOKEN,
                 'requester_type': 'user',
                 'requester_name': document.getElementById('req_name').value,
                 'phone': document.getElementById('req_phone').value,
@@ -713,8 +730,8 @@ sort($cities);
                 let html = '';
                 data.forEach(d => {
                     let statusBadge = d.status === 'pending' ? '<span class="badge badge-pending">Pending Visit</span>' : '<span class="badge badge-success">Donated</span>';
-                    let certBtn = d.status === 'completed' ? `<a href="certificate.php?id=${d.id}" target="_blank" class="btn btn-outline btn-sm" style="margin-left:8px; padding:4px 8px; font-size:12px; background:white; color:#1f2937; border-color:#d1d5db; text-decoration:none;">🎖️ Certificate</a>` : '';
-                    html += `<div class="list-item"><div class="list-item-left"><div class="blood-badge blood-badge-default">${d.blood_type}</div><div class="list-item-info"><h4>${d.blood_type} at ${d.center_name}</h4><p class="timestamp">${d.created_at}</p></div></div><div class="list-item-right"><span class="units-pill">${d.units} units</span>${statusBadge}${certBtn}</div></div>`;
+                    let certBtn = d.status === 'completed' ? `<a href="certificate.php?id=${parseInt(d.id)}" target="_blank" class="btn btn-outline btn-sm" style="margin-left:8px; padding:4px 8px; font-size:12px; background:white; color:#1f2937; border-color:#d1d5db; text-decoration:none;">🎖️ Certificate</a>` : '';
+                    html += `<div class="list-item"><div class="list-item-left"><div class="blood-badge blood-badge-default">${escapeHtml(d.blood_type)}</div><div class="list-item-info"><h4>${escapeHtml(d.blood_type)} at ${escapeHtml(d.center_name)}</h4><p class="timestamp">${escapeHtml(d.created_at)}</p></div></div><div class="list-item-right"><span class="units-pill">${escapeHtml(String(d.units))} units</span>${statusBadge}${certBtn}</div></div>`;
                 });
                 document.getElementById('my-donations').innerHTML = html || '<div class="content-state" role="status"><span class="content-state-icon">♡</span><strong>Your donation journey starts here</strong><p>When you make a pledge, it will appear here.</p></div>';
                 document.getElementById('my-donations').setAttribute('aria-busy', 'false');
@@ -743,10 +760,10 @@ sort($cities);
                                         <span>⏳</span> Awaiting Blood Bank Approval
                                     </div>
                                     <h3 style="margin:0 0 6px 0; color:#78350f; font-size:1.15rem;">
-                                        Request #${latestReq.id} (${latestReq.units} Units of ${latestReq.blood_type}) is Pending Review
+                                        Request #${parseInt(latestReq.id)} (${escapeHtml(String(latestReq.units))} Units of ${escapeHtml(latestReq.blood_type)}) is Pending Review
                                     </h3>
                                     <p style="margin:0 0 6px 0; font-size:13px; color:#451a03;">
-                                        Destination Center: <strong>${latestReq.center_name || 'Assigned Blood Bank'}</strong> (${latestReq.center_city || ''})
+                                        Destination Center: <strong>${escapeHtml(latestReq.center_name || 'Assigned Blood Bank')}</strong> (${escapeHtml(latestReq.center_city || '')})
                                     </p>
                                     <div style="font-size:12px; color:#92400e; line-height:1.4;">
                                         ℹ️ <strong>Approval Workflow:</strong> The blood bank operator must verify medical stock and manually click <strong>[Approve]</strong> in their dashboard before your request is approved and your official SMS/Email notification is dispatched.
@@ -754,7 +771,7 @@ sort($cities);
                                 </div>
                                 <div style="display:flex; flex-direction:column; gap:8px; align-self:center;">
                                     <span class="badge badge-pending" style="font-size:12px; padding:6px 14px; font-weight:700;">STATUS: PENDING</span>
-                                    <a href="request_details.php?id=${latestReq.id}" target="_blank" class="btn btn-outline btn-sm" style="width:auto; padding:6px 14px; font-size:11px; background:white;">
+                                    <a href="request_details.php?id=${parseInt(latestReq.id)}" target="_blank" class="btn btn-outline btn-sm" style="width:auto; padding:6px 14px; font-size:11px; background:white;">
                                         🗺️ View Location Details
                                     </a>
                                 </div>
@@ -769,25 +786,25 @@ sort($cities);
                     } else {
                         banner.innerHTML = `
                             <div style="background:#f0fdf4; border:2px solid #86efac; border-radius:12px; padding:18px 22px; position:relative; box-shadow:0 6px 12px -2px rgba(22, 101, 52, 0.08);">
-                                <button type="button" onclick="dismissBanner(${latestReq.id})" style="position:absolute; top:12px; right:16px; background:none; border:none; font-size:1.4rem; color:#166534; cursor:pointer;" title="Dismiss">&times;</button>
+                                <button type="button" onclick="dismissBanner(${parseInt(latestReq.id)})" style="position:absolute; top:12px; right:16px; background:none; border:none; font-size:1.4rem; color:#166534; cursor:pointer;" title="Dismiss">&times;</button>
                                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; padding-right:24px;">
                                     <div>
                                         <div style="display:inline-flex; align-items:center; gap:6px; background:#dcfce7; color:#166534; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:6px;">
                                             <span>✅</span> Request Approved & Allocated · Ready for Pickup
                                         </div>
                                         <h3 style="margin:0 0 6px 0; color:#14532d; font-size:1.15rem;">
-                                            🎉 Blood Request #${latestReq.id} is APPROVED (${latestReq.units} Units of ${latestReq.blood_type})
+                                            🎉 Blood Request #${parseInt(latestReq.id)} is APPROVED (${escapeHtml(String(latestReq.units))} Units of ${escapeHtml(latestReq.blood_type)})
                                         </h3>
                                         <p style="margin:0 0 6px 0; font-size:13px; color:#334155;">
-                                            Approved Blood Bank: <strong>${latestReq.center_name || 'Designated Regional Center'}</strong> (${latestReq.center_city || ''})
+                                            Approved Blood Bank: <strong>${escapeHtml(latestReq.center_name || 'Designated Regional Center')}</strong> (${escapeHtml(latestReq.center_city || '')})
                                         </p>
                                         <div style="font-size:12px; color:#475569; display:flex; flex-wrap:wrap; gap:12px;">
-                                            <span>📍 <strong>Pickup Counter:</strong> ${latestReq.center_address || latestReq.center_city}</span>
-                                            <span>📞 <strong>Center Phone:</strong> <a href="tel:${latestReq.center_phone}" style="color:#2563eb; font-weight:700;">${latestReq.center_phone}</a></span>
+                                            <span>📍 <strong>Pickup Counter:</strong> ${escapeHtml(latestReq.center_address || latestReq.center_city || '')}</span>
+                                            <span>📞 <strong>Center Phone:</strong> <a href="tel:${escapeHtml(latestReq.center_phone || '')}" style="color:#2563eb; font-weight:700;">${escapeHtml(latestReq.center_phone || '')}</a></span>
                                         </div>
                                     </div>
                                     <div style="display:flex; flex-direction:column; gap:8px; align-self:center;">
-                                        <a href="request_details.php?id=${latestReq.id}" target="_blank" class="btn btn-success" style="width:auto; padding:8px 16px; text-decoration:none; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+                                        <a href="request_details.php?id=${parseInt(latestReq.id)}" target="_blank" class="btn btn-success" style="width:auto; padding:8px 16px; text-decoration:none; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
                                             🗺️ View Pickup Map & Directions
                                         </a>
                                     </div>
@@ -817,34 +834,34 @@ sort($cities);
                     let statusLabel = isPending ? 'PENDING APPROVAL' : (isComp ? 'APPROVED · READY' : req.status);
 
                     let locBadge = (req.latitude && req.longitude)
-                        ? `<a href="request_details.php?id=${req.id}" target="_blank" rel="noopener" class="badge request-map-badge" title="${req.location_address || 'View on Map'}">📍 View map</a>`
+                        ? `<a href="request_details.php?id=${parseInt(req.id)}" target="_blank" rel="noopener" class="badge request-map-badge" title="${escapeHtml(req.location_address || 'View on Map')}">📍 View map</a>`
                         : '';
                     
-                    let notifBtn = isComp ? `<button type="button" class="btn btn-outline btn-sm request-action-button" onclick="openUserNotifDetails(${req.id})">SMS Notice</button>` : '';
-                    let markReceivedBtn = isComp ? `<button type="button" class="btn btn-success btn-sm request-action-button" onclick="confirmUserReceipt(${req.id})">✓ Received</button>` : '';
+                    let notifBtn = isComp ? `<button type="button" class="btn btn-outline btn-sm request-action-button" onclick="openUserNotifDetails(${parseInt(req.id)})">SMS Notice</button>` : '';
+                    let markReceivedBtn = isComp ? `<button type="button" class="btn btn-success btn-sm request-action-button" onclick="confirmUserReceipt(${parseInt(req.id)})">✓ Received</button>` : '';
 
                     let centerInfo = '';
                     if (isComp && req.center_name) {
-                        centerInfo = `<div class="request-center-info is-approved"><span class="request-center-label">Approved by</span><strong>${req.center_name}</strong><a class="request-center-phone" href="tel:${req.center_phone}">☎ ${req.center_phone}</a><time class="request-created-at">${req.created_at}</time></div>`;
+                        centerInfo = `<div class="request-center-info is-approved"><span class="request-center-label">Approved by</span><strong>${escapeHtml(req.center_name)}</strong><a class="request-center-phone" href="tel:${escapeHtml(req.center_phone || '')}">☎ ${escapeHtml(req.center_phone || '')}</a><time class="request-created-at">${escapeHtml(req.created_at)}</time></div>`;
                     } else if (isPending && req.center_name) {
-                        centerInfo = `<div class="request-center-info is-pending"><span class="request-center-label">Awaiting approval from</span><strong>${req.center_name}</strong><span class="request-center-city">${req.center_city || 'Regional'}</span><time class="request-created-at">${req.created_at}</time></div>`;
+                        centerInfo = `<div class="request-center-info is-pending"><span class="request-center-label">Awaiting approval from</span><strong>${escapeHtml(req.center_name)}</strong><span class="request-center-city">${escapeHtml(req.center_city || 'Regional')}</span><time class="request-created-at">${escapeHtml(req.created_at)}</time></div>`;
                     } else {
-                        centerInfo = `<time class="request-created-at">${req.created_at}</time>`;
+                        centerInfo = `<time class="request-created-at">${escapeHtml(req.created_at)}</time>`;
                     }
 
                     html += `
                         <div class="list-item ${req.is_urgent==1?'urgent-item':''}" style="${isComp?'border-left: 4px solid #22c55e;':''}">
                             <div class="list-item-left">
-                                <div class="blood-badge blood-badge-default">${req.blood_type}</div>
+                                <div class="blood-badge blood-badge-default">${escapeHtml(req.blood_type)}</div>
                                 <div class="list-item-info">
-                                    <h4>${req.blood_type} ${req.is_urgent==1?'<span class="badge badge-urgent">URGENT</span>':''}</h4>
+                                    <h4>${escapeHtml(req.blood_type)} ${req.is_urgent==1?'<span class="badge badge-urgent">URGENT</span>':''}</h4>
                                     ${centerInfo}
                                 </div>
                             </div>
                             <div class="list-item-right">
                                 <div class="request-card-meta">
-                                    <span class="units-pill">${req.units} ${req.units == 1 ? 'unit' : 'units'}</span>
-                                    <span class="badge ${badgeClass}">${statusLabel}</span>
+                                    <span class="units-pill">${escapeHtml(String(req.units))} ${req.units == 1 ? 'unit' : 'units'}</span>
+                                    <span class="badge ${badgeClass}">${escapeHtml(statusLabel)}</span>
                                     ${locBadge}
                                 </div>
                                 <div class="request-card-actions">
@@ -869,7 +886,7 @@ sort($cities);
             fetch('update_request_status.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `id=${id}&status=received`
+                body: `id=${id}&status=received&csrf_token=${encodeURIComponent(CSRF_TOKEN)}`
             })
             .then(r => r.json())
             .then(res => {
@@ -889,7 +906,13 @@ sort($cities);
             loadMyData();
         }
         loadMyData();
-        setInterval(loadMyData, 4000);
+        // Pause polling when tab is hidden to save server and database load
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') loadMyData();
+        });
+        setInterval(function() {
+            if (document.visibilityState === 'visible') loadMyData();
+        }, 10000);
 
         // Request browser notification permission once
         if ("Notification" in window && Notification.permission === "default") {
@@ -922,14 +945,14 @@ sort($cities);
                                     <div style="margin-bottom:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
                                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                                             <span style="font-size:12px; font-weight:700; color:#0f172a; display:inline-flex; align-items:center; gap:4px;">
-                                                📱 Mobile SMS Alert (Sent to: ${n.recipient_phone})
+                                                📱 Mobile SMS Alert (Sent to: ${escapeHtml(n.recipient_phone)})
                                             </span>
-                                            <span class="badge" style="background:#dcfce7; color:#166534; font-size:10px;">${n.status.toUpperCase()}</span>
+                                            <span class="badge" style="background:#dcfce7; color:#166534; font-size:10px;">${escapeHtml(n.status ? n.status.toUpperCase() : '')}</span>
                                         </div>
                                         <div style="background:white; border:1px solid #cbd5e1; border-radius:6px; padding:10px; font-size:12px; color:#1e293b; font-family:monospace; line-height:1.4;">
-                                            "${n.message}"
+                                            "${escapeHtml(n.message)}"
                                         </div>
-                                        <div style="font-size:10px; color:#64748b; margin-top:4px;">${n.status === 'sent' ? 'Dispatched on ' + n.formatted_date : 'Notice generated & recorded on ' + n.formatted_date}</div>
+                                        <div style="font-size:10px; color:#64748b; margin-top:4px;">${n.status === 'sent' ? 'Dispatched on ' + escapeHtml(n.formatted_date) : 'Notice generated & recorded on ' + escapeHtml(n.formatted_date)}</div>
                                     </div>
                                 `;
                             } else if (n.type === 'email') {
@@ -939,15 +962,15 @@ sort($cities);
                                     <div style="margin-bottom:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px;">
                                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                                             <span style="font-size:12px; font-weight:700; color:#166534; display:inline-flex; align-items:center; gap:4px;">
-                                                📧 Email Notice (To: ${n.recipient_email})
+                                                📧 Email Notice (To: ${escapeHtml(n.recipient_email)})
                                             </span>
                                             <span class="badge" style="${badgeColor} font-size:10px;">${badgeText}</span>
                                         </div>
                                         <div style="font-size:12px; color:#14532d; line-height:1.4;">
-                                            <strong>Subject:</strong> ${n.subject}<br>
-                                            <span style="color:#334155; display:inline-block; margin-top:4px;">${n.message}</span>
+                                            <strong>Subject:</strong> ${escapeHtml(n.subject)}<br>
+                                            <span style="color:#334155; display:inline-block; margin-top:4px;">${escapeHtml(n.message)}</span>
                                         </div>
-                                        <div style="font-size:10px; color:#16a34a; margin-top:4px;">${n.status === 'sent' ? 'Dispatched to inbox on ' + n.formatted_date : 'Notice generated & recorded on ' + n.formatted_date}</div>
+                                        <div style="font-size:10px; color:#16a34a; margin-top:4px;">${n.status === 'sent' ? 'Dispatched to inbox on ' + escapeHtml(n.formatted_date) : 'Notice generated & recorded on ' + escapeHtml(n.formatted_date)}</div>
                                     </div>
                                 `;
                             }
@@ -1177,12 +1200,12 @@ sort($cities);
 
                             const infoContent = `
                                 <div style="font-size:12px; line-height:1.4; color:#0f172a; max-width:240px; padding:4px;">
-                                    <strong style="color:#b91c1c; font-size:13px;">${c.name}</strong><br>
-                                    <span style="color:#0284c7; font-weight:700;">📍 ${c.distance_km} km away</span> (${c.city})<br>
-                                    <span style="color:#64748b; font-size:11px;">${c.address}</span><br>
-                                    📞 <a href="tel:${c.phone}" style="color:#2563eb; text-decoration:none; font-weight:600;">${c.phone}</a><br>
-                                    <span style="font-size:11px; color:#16a34a; font-weight:600;">🩸 Total Stock: ${c.total_units} units</span><br>
-                                    <button type="button" onclick="selectNearbyCenter(${c.id}, '${escape(c.name)}', '${c.city}', '${c.matched_blood_type || ''}')" style="margin-top:6px; background:#dc2626; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-size:11px; font-weight:600;">Select this Center</button>
+                                    <strong style="color:#b91c1c; font-size:13px;">${escapeHtml(c.name)}</strong><br>
+                                    <span style="color:#0284c7; font-weight:700;">📍 ${escapeHtml(String(c.distance_km))} km away</span> (${escapeHtml(c.city)})<br>
+                                    <span style="color:#64748b; font-size:11px;">${escapeHtml(c.address || '')}</span><br>
+                                    📞 <a href="tel:${escapeHtml(c.phone || '')}" style="color:#2563eb; text-decoration:none; font-weight:600;">${escapeHtml(c.phone || '')}</a><br>
+                                    <span style="font-size:11px; color:#16a34a; font-weight:600;">🩸 Total Stock: ${escapeHtml(String(c.total_units || 0))} units</span><br>
+                                    <button type="button" onclick="selectNearbyCenter(${parseInt(c.id)}, '${escape(c.name)}', '${escape(c.city)}', '${escape(c.matched_blood_type || '')}')" style="margin-top:6px; background:#dc2626; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-size:11px; font-weight:600;">Select this Center</button>
                                 </div>
                             `;
 
@@ -1197,19 +1220,19 @@ sort($cities);
 
                         // Build card in list
                         let stockBadge = c.has_stock 
-                            ? `<span style="color:#16a34a; font-weight:600;">🩸 ${c.total_units} units available</span>`
+                            ? `<span style="color:#16a34a; font-weight:600;">🩸 ${escapeHtml(String(c.total_units || 0))} units available</span>`
                             : `<span style="color:#dc2626; font-weight:600;">Low stock</span>`;
 
                         listHtml += `
                             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:white; border:1px solid #e2e8f0; border-radius:6px; font-size:12px;">
                                 <div>
-                                    <div style="font-weight:600; color:#0f172a;">${c.name}</div>
+                                    <div style="font-weight:600; color:#0f172a;">${escapeHtml(c.name)}</div>
                                     <div style="color:#64748b; font-size:11px;">
-                                        📍 <strong style="color:#0284c7;">${c.distance_km} km away</strong> · ${c.city} · 📞 ${c.phone}
+                                        📍 <strong style="color:#0284c7;">${escapeHtml(String(c.distance_km))} km away</strong> · ${escapeHtml(c.city)} · 📞 ${escapeHtml(c.phone || '')}
                                     </div>
                                     <div style="font-size:11px; margin-top:2px;">${stockBadge}</div>
                                 </div>
-                                <button type="button" class="btn btn-sm btn-outline" style="width:auto; padding:4px 10px; font-size:11px; font-weight:600; white-space:nowrap;" onclick="selectNearbyCenter(${c.id}, '${escape(c.name)}', '${c.city}', '${c.matched_blood_type || ''}')">
+                                <button type="button" class="btn btn-sm btn-outline" style="width:auto; padding:4px 10px; font-size:11px; font-weight:600; white-space:nowrap;" onclick="selectNearbyCenter(${parseInt(c.id)}, '${escape(c.name)}', '${escape(c.city)}', '${escape(c.matched_blood_type || '')}')">
                                     Select
                                 </button>
                             </div>
@@ -1227,11 +1250,12 @@ sort($cities);
         function selectNearbyCenter(centerId, centerName, city, matchedBlood) {
             let centerSelect = $('#req_center');
             let decodedName = unescape(centerName);
+            let decodedCity = unescape(city);
 
             // If options exist, find or append
             if ($('#req_center option[value="' + centerId + '"]').length === 0) {
-                let opt = new Option(`${decodedName} (${city})`, centerId, true, true);
-                if (matchedBlood) $(opt).attr('data-blood', matchedBlood);
+                let opt = new Option(`${decodedName} (${decodedCity})`, centerId, true, true);
+                if (matchedBlood) $(opt).attr('data-blood', unescape(matchedBlood));
                 centerSelect.append(opt);
             } else {
                 centerSelect.val(centerId);
@@ -1241,13 +1265,13 @@ sort($cities);
             document.getElementById('centersResult').style.display = 'block';
 
             // Auto-select city if dropdown was blank
-            if (!$('#req_city').val() && city) {
-                $('#req_city').val(city).trigger('change');
+            if (!$('#req_city').val() && decodedCity) {
+                $('#req_city').val(decodedCity).trigger('change');
             }
 
             // Smooth scroll to centersResult
             document.getElementById('centersResult').scrollIntoView({ behavior: 'smooth' });
-            showUserLocNotice(`✅ Selected: <strong>${decodedName}</strong>. Ready to submit blood request.`, "#f0fdf4", "#15803d");
+            showUserLocNotice(`✅ Selected: <strong>${escapeHtml(decodedName)}</strong>. Ready to submit blood request.`, "#f0fdf4", "#15803d");
         }
 
         fetchMyRequests();

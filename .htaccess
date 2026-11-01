@@ -1,0 +1,61 @@
+# ============================================================
+# BloodSync — Apache Security Hardening
+# Blocks direct browser access to sensitive project files.
+# ============================================================
+
+# Block access to .env files (database passwords, API keys)
+<Files ".env">
+    Order allow,deny
+    Deny from all
+</Files>
+<Files ".env.example">
+    Order allow,deny
+    Deny from all
+</Files>
+<Files ".env.local">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Block access to SQL schema / seed files
+<Files "*.sql">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Block access to markdown documentation
+<Files "*.md">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Block access to database migration scripts (web-triggered migrations are dangerous)
+<Files "migrate_dob.php">
+    Order allow,deny
+    Deny from all
+</Files>
+<Files "migrate_location.php">
+    Order allow,deny
+    Deny from all
+</Files>
+<Files "init.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Block .git directory traversal (prevents full source-code dump via git-dumper)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^\.git(/.*)?$ - [F,L]
+</IfModule>
+
+# Prevent directory listing
+Options -Indexes
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

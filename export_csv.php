@@ -32,10 +32,18 @@ $stmt->bind_param("i", $center_id);
 $stmt->execute();
 $res = $stmt->get_result();
 while ($row = $res->fetch_assoc()) {
-    // Format as formula to force Excel to treat them as plain text
+    // Sanitize cells that could be interpreted as a spreadsheet formula.
+    // Prefix with a tab so Excel treats the value as plain text.
+    $sanitize = function($val) {
+        if (is_string($val) && strlen($val) > 0 && in_array($val[0], ['=', '+', '-', '@', '|', "\t", "\r"], true)) {
+            return "\t" . $val;
+        }
+        return $val;
+    };
+    // Format as formula to force Excel to treat phone/date as plain text
     $phone_formatted = '="' . $row['phone'] . '"';
-    $date_formatted = '="' . $row['date'] . '"';
-    fputcsv($output, [$row['name'], $phone_formatted, $row['blood_type'], $row['units'], ucfirst($row['status']), $date_formatted]);
+    $date_formatted  = '="' . $row['date']  . '"';
+    fputcsv($output, [$sanitize($row['name']), $phone_formatted, $row['blood_type'], $row['units'], ucfirst($row['status']), $date_formatted]);
 }
 
 fclose($output);

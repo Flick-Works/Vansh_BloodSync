@@ -4,11 +4,18 @@ require_once 'session_check.php';
 requireLogin(['bank', 'hospital', 'user']);
 require_once 'db.php';
 
-$userId = (int)$_SESSION['user_id'];
+$userId   = (int)$_SESSION['user_id'];
 $userRole = $_SESSION['role'];
 
-$id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
-$status = isset($_POST['status']) ? trim($_POST['status']) : '';
+// CSRF protection for all state-changing operations
+$csrf_token = $_POST['csrf_token'] ?? '';
+if (!validateCsrfToken($csrf_token)) {
+    echo json_encode(['status' => 'error', 'message' => 'Error: Invalid or expired security token.']);
+    exit;
+}
+
+$id     = isset($_POST['id'])     ? (int)$_POST['id']               : 0;
+$status = isset($_POST['status']) ? trim($_POST['status'])            : '';
 
 if ($id <= 0 || !in_array($status, ['completed', 'received'])) {
     echo json_encode(['status' => 'error', 'message' => 'Error: Invalid request parameters.']);
@@ -59,7 +66,14 @@ if ($status === 'completed') {
 
     // Deduct blood / units
     $blood_type = isset($_POST['deduct_blood']) ? trim($_POST['deduct_blood']) : $requestData['blood_type'];
-    $units = isset($_POST['deduct_units']) ? (int)$_POST['deduct_units'] : (int)$requestData['units'];
+    $units      = isset($_POST['deduct_units']) ? (int)$_POST['deduct_units'] : (int)$requestData['units'];
+
+    // Prevent inventory inflation via negative deduction values
+    $valid_blood_types = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+    if ($units <= 0 || !in_array($blood_type, $valid_blood_types, true)) {
+        echo json_encode(['status' => 'error', 'message' => 'Error: Invalid blood type or unit count.']);
+        exit;
+    }
 
     $db->begin_transaction();
     try {

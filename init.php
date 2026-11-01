@@ -60,6 +60,8 @@ $db->query("CREATE TABLE donations (
     units INT,
     status ENUM('pending', 'completed') DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_center_created (center_id, created_at),
+    KEY idx_user_status (user_id, status),
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (center_id) REFERENCES users(id)
 )");
@@ -80,6 +82,8 @@ $db->query("CREATE TABLE requests (
     longitude DECIMAL(11,8) NULL,
     location_address VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_center_urgent_status (center_id, is_urgent, status, created_at),
+    KEY idx_user_status (user_id, status),
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (center_id) REFERENCES users(id)
 )");

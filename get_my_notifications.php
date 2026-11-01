@@ -1,15 +1,10 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 header('Content-Type: application/json');
+require_once 'session_check.php';
+requireLogin(['user', 'hospital']);
 require_once 'db.php';
 
-$userId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0;
-if ($userId <= 0) {
-    echo json_encode([]);
-    exit;
-}
+$userId = (int)$_SESSION['user_id'];
 
 $stmt = $db->prepare("
     SELECT n.id, n.request_id, n.recipient_name, n.recipient_phone, n.recipient_email, 

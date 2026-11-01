@@ -4,7 +4,7 @@
 
 **BloodSync** is an enterprise-grade, real-time Blood Bank Management and Emergency Blood Dispatch System designed to bridge the operational gap between public blood donors, recipient patients, medical hospital staff, and licensed blood bank facilities.
 
-The platform provides dedicated, role-authenticated workspaces for donors, hospitals, and blood banks. Key capabilities include per-center multi-tenant inventory tracking, real-time emergency geolocation with Google Places & Leaflet mapping, an algorithmic ABO/Rh medical compatibility matcher, a two-stage donation verification lifecycle with digital certificate generation, concurrency-safe atomic inventory deductions, and automated multi-channel emergency notifications via SMTP email, SMS, and WhatsApp.
+The platform provides dedicated, role-authenticated workspaces for donors, hospitals, and blood banks. Key capabilities include per-center multi-tenant inventory tracking, real-time emergency geolocation with Google Places autocomplete & interactive Google Maps pin placement, an algorithmic ABO/Rh medical compatibility matcher, a two-stage donation verification lifecycle with digital certificate generation, concurrency-safe atomic inventory deductions, and automated multi-channel emergency notifications via SMTP email, SMS, and WhatsApp.
 
 ### Tech Stack & System Specifications
 - **Frontend:** Vanilla HTML5, CSS3 (Modular design system in `style.css`), Vanilla JavaScript (ES6 Fetch API, Geolocation API), jQuery 3.6 & Select2.
@@ -12,8 +12,7 @@ The platform provides dedicated, role-authenticated workspaces for donors, hospi
 - **Database:** MySQL 5.7+ / MariaDB 10.4+ (`blood_bank` database with InnoDB engine and `utf8mb4` character set).
 - **Runtime Environment:** Apache HTTP Server / XAMPP on Windows/Linux.
 - **External Services & Protocols:**
-  - Google Maps JavaScript API & Google Places Library (Autocomplete location search).
-  - Leaflet.js / OpenStreetMap (Interactive map tiles and pin markers).
+  - Google Maps JavaScript API & Google Places Library (Autocomplete location search & interactive dispatch mapping).
   - Native Socket SMTP Client over TLS/SSL (Direct stream sockets with Gmail, Brevo, SendGrid, etc.).
   - Fast2SMS bulkV2 & Twilio REST API (Direct SMS dispatch).
   - WhatsApp Click-to-Chat Deep Links (`wa.me`).
@@ -40,7 +39,7 @@ The platform provides dedicated, role-authenticated workspaces for donors, hospi
        +------------------------------+     +------------------------------+     +------------------------------+
        |     Auth & Session Guard     |     |   Transactional Controllers  |     |      External Gateways       |
        |  - session_check.php         |     |  - donate.php                |     |  - Google Maps & Places API  |
-       |  - auth.php (password_verify)|     |  - request.php               |     |  - Leaflet / OpenStreetMap   |
+       |  - auth.php (password_verify)|     |  - request.php               |     |  - Turn-by-Turn Directions   |
        |  - register_handler.php      |     |  - update_request_status.php |     |  - SMTP (Socket TLS/SSL)     |
        |  - logout.php                |     |  - update_donation_status.php|     |  - Fast2SMS / Twilio API     |
        +------------------------------+     |  - update_inventory.php      |     +------------------------------+
@@ -194,7 +193,7 @@ The application uses the `blood_bank` database consisting of 5 relational tables
 
 ### 3.5 Specialized Views & Utilities
 - **`certificate.php`**: Donor Certificate Generator. Validates authenticated user ownership of completed donation, generates an official A4-landscape Certificate of Appreciation complete with recipient name, blood bank name, verification credentials, and print-optimized styles.
-- **`request_details.php`**: Dedicated Emergency Location Viewer. Renders interactive map (Google Maps or Leaflet fallback) centered on request coordinates, displaying emergency details, turn-by-turn navigation link, and status badge.
+- **`request_details.php`**: Dedicated Emergency Location Viewer. Renders interactive map via Google Maps JavaScript API centered on request coordinates with custom markers and InfoWindows, displaying emergency details, turn-by-turn navigation link, and status badge with graceful fallback when unauthenticated.
 - **`export_csv.php`**: Administrative CSV report generator. Downloads a timestamped CSV containing the center's current inventory levels and complete donor history with Excel formula protection for phone numbers and dates.
 
 ### 3.6 REST API & Data Endpoints
@@ -325,4 +324,45 @@ SMTP_SECURE=tls
 SMTP_FROM=no-reply@bloodsync.com
 SMTP_FROM_NAME="BloodSync Emergency Network"
 ```
-*Note: If external API keys (Google Maps, Fast2SMS, Twilio, SMTP) are omitted, BloodSync automatically switches to resilient offline simulations (Leaflet.js OpenStreetMap tiles, local database notification audit logging, and direct WhatsApp links).*
+*Note: If external API keys (Google Maps, Fast2SMS, Twilio, SMTP) are omitted, BloodSync automatically switches to resilient offline fallbacks (direct Google Maps turn-by-turn direction links, local database notification audit logging, and direct WhatsApp links).*
+
+---
+
+## 7. Security Architecture & Hardening
+
+BloodSync implements defense-in-depth security principles across all layers:
+
+### 7.1 Web Server Hardening (`.htaccess`)
+- **Sensitive File Protection:** Apache `.htaccess` denies direct browser access to `.env*`, `.git/`, `*.sql`, `*.md`, database migration scripts (`migrate_dob.php`, `migrate_location.php`), and CLI-only scripts (`init.php`).
+- **Directory Traversal:** `Options -Indexes` disables Apache automatic directory indexing.
+- **Security Headers:** Enforces `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection: 1; mode=block`, and `Referrer-Policy: strict-origin-when-cross-origin`.
+
+### 7.2 Anti-CSRF Token Architecture
+- **Cryptographic Generation:** `session_check.php` generates cryptographically secure 256-bit random tokens via `random_bytes(32)`.
+- **Timing-Safe Verification:** Validated via `hash_equals()` across all state-altering endpoints (`donate.php`, `request.php`, `update_request_status.php`, `update_inventory.php`, `update_donation_status.php`).
+- **Hybrid Input Support:** Validates CSRF tokens from standard `$_POST`, JSON payload body (`php://input`), or `X-CSRF-Token` HTTP headers.
+
+### 7.3 Cross-Site Scripting (XSS) Remediation
+- **DOM XSS Sanitization:** Replaced all raw template string interpolations with a centralized `escapeHtml()` sanitizer across all interactive dashboards (`bank.php`, `hospital.php`, `user.php`, `centers.php`).
+- **Map Marker Escaping:** Marker titles, hospital addresses, and InfoWindow DOM contents in `request_details.php` are escaped with `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` and `json_encode()` to prevent script injection.
+
+### 7.4 Session & Authentication Hardening
+- **Cookie Security:** Enforces `HttpOnly`, `SameSite=Lax`, and dynamic `Secure` cookie flags on session cookies.
+- **Session Regeneration:** Calls `session_regenerate_id(true)` immediately upon login (`auth.php`) and registration (`register_handler.php`) to defend against session fixation attacks.
+- **Account Enumeration Defense:** Generic authentication failure messages prevent username/email harvesting.
+- **Thorough Session Destruction:** `logout.php` flushes `$_SESSION = []`, explicitly expires the client session cookie, and invokes `session_destroy()`.
+
+### 7.5 CSV Formula Injection Prevention
+- In `export_csv.php`, any spreadsheet cell value beginning with dangerous formula execution triggers (`=`, `+`, `-`, `@`, `|`, `\t`, `\r`) is prepended with a single quote (`'`), neutralizing Remote Code Execution (RCE) in Excel/LibreOffice.
+
+### 7.6 Input Boundary & Medical Whitelisting
+- Blood unit deductions strictly require `deduct_units > 0` to prevent negative inventory increments.
+- Blood type parameters are validated against the strict 8-group medical whitelist: `['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-']`.
+
+### 7.7 High-Performance Querying & Composite Indexing
+- **N+1 Bottleneck Removal:** `get_nearby_centers.php` fetches inventory levels for all matching centers in a single batch query (`WHERE center_id IN (...)`).
+- **Composite Indexes:** Optimized querying with multi-column composite indexes:
+  - `requests`: `KEY idx_center_urgent_status (center_id, is_urgent, status, created_at)`
+  - `requests`: `KEY idx_user_status (user_id, status)`
+  - `donations`: `KEY idx_center_created (center_id, created_at)`
+  - `donations`: `KEY idx_user_status (user_id, status)`

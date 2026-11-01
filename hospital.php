@@ -2,6 +2,7 @@
 require_once 'session_check.php';
 requireLogin(['hospital']);
 $user = getCurrentUser();
+$csrfToken = generateCsrfToken();
 require_once 'db.php';
 require_once 'config.php';
 $banks = [];
@@ -50,6 +51,7 @@ if ($res) {
                 </div>
                 <div class="card-body">
                     <form method="POST" action="request.php">
+                        <?php echo csrfField(); ?>
                         <input type="hidden" name="requester_type" value="hospital">
                         <div class="form-group">
                             <label class="form-label">Hospital Name</label>
@@ -145,6 +147,20 @@ if ($res) {
     </div>
 
     <script>
+        // CSRF token for authenticated requests
+        const CSRF_TOKEN = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>';
+
+        // Utility: safely escape text before inserting into innerHTML
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         window.alert = function(message) {
             const overlay = document.createElement('div');
             overlay.className = 'app-alert';
@@ -204,23 +220,23 @@ if ($res) {
                     data.forEach(req => {
                         let badgeClass = req.status==='pending'?'badge-pending':(req.status==='completed'?'badge-completed':'badge-received');
                         let urgentClass = req.is_urgent == 1 ? 'urgent-item' : '';
-                        let markReceivedBtn = req.status === 'completed' && req.requester_type === 'hospital' ? `<button class="btn btn-success btn-sm" style="margin-left:8px; width:auto; padding:4px 10px; font-size:12px;" onclick="markReceived(${req.id})">✓ Mark Received</button>` : '';
+                        let markReceivedBtn = req.status === 'completed' && req.requester_type === 'hospital' ? `<button class="btn btn-success btn-sm" style="margin-left:8px; width:auto; padding:4px 10px; font-size:12px;" onclick="markReceived(${parseInt(req.id)})">✓ Mark Received</button>` : '';
                         let locBadge = (req.latitude && req.longitude) 
-                            ? `<a href="request_details.php?id=${req.id}" target="_blank" class="badge" style="background:#e0f2fe; color:#0369a1; text-decoration:none; margin-left:6px; font-weight:600;" title="${req.location_address || 'View on Map'}">📍 Map</a>` 
+                            ? `<a href="request_details.php?id=${parseInt(req.id)}" target="_blank" class="badge" style="background:#e0f2fe; color:#0369a1; text-decoration:none; margin-left:6px; font-weight:600;" title="${escapeHtml(req.location_address || 'View on Map')}">📍 Map</a>` 
                             : '';
 
                         let itemHtml = `
                             <div class="list-item ${urgentClass}">
                                 <div class="list-item-left">
-                                    <div class="blood-badge blood-badge-default">${req.blood_type}</div>
+                                    <div class="blood-badge blood-badge-default">${escapeHtml(req.blood_type)}</div>
                                     <div class="list-item-info">
-                                        <h4>${req.requester_name} ${req.is_urgent==1?'<span class="badge badge-urgent">URGENT</span>':''}</h4>
-                                        <p class="timestamp">Requested: ${req.created_at}</p>
+                                        <h4>${escapeHtml(req.requester_name)} ${req.is_urgent==1?'<span class="badge badge-urgent">URGENT</span>':''}</h4>
+                                        <p class="timestamp">Requested: ${escapeHtml(req.created_at)}</p>
                                     </div>
                                 </div>
                                 <div class="list-item-right">
-                                    <span class="units-pill">${req.units} units</span>
-                                    <span class="badge ${badgeClass}">${req.status}</span>
+                                    <span class="units-pill">${escapeHtml(String(req.units))} units</span>
+                                    <span class="badge ${badgeClass}">${escapeHtml(req.status)}</span>
                                     ${locBadge}
                                     ${markReceivedBtn}
                                 </div>
@@ -251,17 +267,31 @@ if ($res) {
                 fetch('update_request_status.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: `id=${id}&status=received`
-                }).then(r => r.text()).then(res => {
-                    if (res.includes('Error')) alert(res);
-                    else loadHospitalRequests();
-                }).catch(err => alert('Network error: ' + err));
+                    body: `id=${id}&status=received&csrf_token=${encodeURIComponent(CSRF_TOKEN)}`
+                })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.status === 'error' || (res.message && res.message.includes('Error'))) {
+                        alert(res.message || 'Error acknowledging receipt.');
+                    } else {
+                        loadHospitalRequests();
+                    }
+                })
+                .catch(err => {
+                    alert('Network error: ' + err);
+                    loadHospitalRequests();
+                });
             });
         }
 
-
         loadHospitalRequests();
-        setInterval(loadHospitalRequests, 3000);
+        // Pause polling when tab is hidden to save server and database load
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') loadHospitalRequests();
+        });
+        setInterval(function() {
+            if (document.visibilityState === 'visible') loadHospitalRequests();
+        }, 10000);
 
         // Google Maps Integration for Hospital Portal
         let hospMap = null;

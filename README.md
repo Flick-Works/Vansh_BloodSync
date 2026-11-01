@@ -37,7 +37,7 @@
 
 - 📍 **GPS Geolocation & Emergency Pinpointing:**
   - One-click HTML5 Geolocation ("Use My Current Location") and Google Places autocomplete search.
-  - Interactive map visualization via Leaflet.js with Google Maps API fallback.
+  - Interactive map visualization via Google Maps JavaScript API with direct turn-by-turn directions fallback.
   - Turn-by-turn emergency dispatch directions URL generator for ambulance drivers and recipients.
   - Spatial Haversine formula calculation in SQL for nearest center radius queries.
 
@@ -86,7 +86,7 @@
          +--------------------------+    +--------------------------+    +--------------------------+
          |   Authentication Layer   |    |    Core Business Logic   |    |    External Services     |
          |  - login.html / auth.php |    |  - donate.php            |    |  - Google Maps JS / Places|
-         |  - register_handler.php  |    |  - request.php           |    |  - Leaflet.js Maps       |
+         |  - register_handler.php  |    |  - request.php           |    |  - Turn-by-Turn GPS links|
          |  - session_check.php     |    |  - check_availability.php|    |  - SMTP (TLS/SSL Socket) |
          |  - logout.php            |    |  - update_request_status |    |  - Fast2SMS / Twilio     |
          +--------------------------+    |  - update_donation_status|    +--------------------------+
@@ -205,7 +205,7 @@ erDiagram
 - **Frontend:** Vanilla HTML5, CSS3 with custom design system (`style.css`), Vanilla JavaScript (ES6 Fetch API), jQuery + Select2.
 - **Mapping & Geolocation:**
   - Google Maps JavaScript API & Google Places Library (Autocomplete & Directions).
-  - Leaflet.js & OpenStreetMap (embedded interactive maps with custom marker pins).
+  - Direct Turn-by-Turn GPS Directions URL generation with offline fallbacks.
   - HTML5 Geolocation API (`navigator.geolocation`).
 - **Communication & Gateways:**
   - Custom PHP Stream Socket SMTP client with TLS 1.2/1.3 cryptographic handshake.
@@ -219,6 +219,7 @@ erDiagram
 
 ```text
 BloodSync/
+├── .htaccess                  # Apache security hardening, sensitive file blocking & security headers
 ├── .env                       # Local environment variables (DB, API keys, SMTP)
 ├── .env.example               # Template environment configuration
 ├── .gitignore                 # Git ignore rules
@@ -366,16 +367,39 @@ All seeded demo accounts use the standard password: **`admin123`**
 
 ---
 
-## 🔒 Security & Concurrency Design
+## 🔒 Security & Concurrency Architecture
 
-1. **Pessimistic Row Locking (`FOR UPDATE`):**
-   Prevents double-allocation of critical blood inventory when multiple requests for the same blood group are processed simultaneously.
-2. **Prepared Statements:**
-   All dynamic queries execute via parameterized `bind_param` calls to eliminate SQL injection vulnerabilities.
-3. **Session Route Guards:**
-   Protected pages execute `requireLogin(['bank'])` or corresponding roles, redirecting unauthorized users before rendering sensitive components.
-4. **Input Sanitization & Output Escaping:**
-   All user-supplied values rendered into HTML templates are sanitized using `htmlspecialchars()`, and CSV exports are escaped against CSV injection / formula execution.
+1. **Web Server Hardening (`.htaccess`):**
+   - Blocks direct web access to sensitive environment files (`.env*`), Git metadata (`.git/`), SQL schemas (`*.sql`), markdown documentation (`*.md`), migration scripts (`migrate_*.php`), and CLI tools (`init.php`).
+   - Disables automatic directory listing (`Options -Indexes`).
+   - Enforces defense-in-depth headers: `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection: 1; mode=block`, and `Referrer-Policy: strict-origin-when-cross-origin`.
+
+2. **Cross-Site Request Forgery (CSRF) Protection:**
+   - Cryptographically secure 256-bit token generated via `random_bytes(32)` in `session_check.php`.
+   - Timing-safe verification using `hash_equals()` across all state-altering endpoints (`donate.php`, `request.php`, `update_request_status.php`, `update_inventory.php`, `update_donation_status.php`).
+   - Supports form-encoded POST, raw JSON request payloads (`php://input`), and `X-CSRF-Token` headers.
+
+3. **Cross-Site Scripting (XSS) Mitigation:**
+   - Universal client-side `escapeHtml()` sanitizer applied across all dynamic DOM card and table insertions (`bank.php`, `hospital.php`, `user.php`, `centers.php`).
+   - Map InfoWindow and marker strings escaped with `htmlspecialchars(..., ENT_QUOTES)` and `json_encode()` in `request_details.php`.
+
+4. **Session & Cookie Hardening:**
+   - Session cookies configured with `HttpOnly`, `SameSite=Lax`, and dynamic `Secure` flags.
+   - `session_regenerate_id(true)` called upon authentication and registration to prevent session fixation.
+   - Uniform authentication failure messages to prevent user enumeration.
+   - Complete session invalidation and cookie clearing upon logout.
+
+5. **Concurrency Safety & Pessimistic Row Locking (`FOR UPDATE`):**
+   - Atomic MySQL transactions with `SELECT units FROM inventory ... FOR UPDATE` prevent race conditions and double-allocation when multiple requests occur concurrently.
+   - Strict input boundary validation (`deduct_units > 0`) prevents negative deductions.
+
+6. **Formula Injection (CSV Injection) Prevention:**
+   - `export_csv.php` prepends formula trigger characters (`=`, `+`, `-`, `@`, `|`, `\t`, `\r`) with single quotes to neutralize spreadsheet formula execution vulnerabilities.
+
+7. **Database Query Optimization & Composite Indexes:**
+   - All database queries strictly use parameterized prepared statements (`$stmt->bind_param`).
+   - Batch querying inventory in `get_nearby_centers.php` (`WHERE center_id IN (...)`) removes the N+1 query performance bottleneck.
+   - Multi-column composite indexes on `requests` and `donations` for low-latency emergency filtering.
 
 ---
 

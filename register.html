@@ -107,6 +107,8 @@
                             <label class="form-label">Full Address</label>
                             <input type="text" name="address" class="form-input" id="addressInput" placeholder="Enter full address">
                         </div>
+                        <input type="hidden" name="latitude" id="latInput">
+                        <input type="hidden" name="longitude" id="lngInput">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Password</label>
@@ -292,14 +294,18 @@
             const cityInput = document.getElementById('cityInput');
             const addrInput = document.getElementById('addressInput');
 
-            if (role === 'hospital') { 
-                label.innerText = 'Hospital Name'; input.placeholder = 'e.g. City General Hospital'; 
+            if (role === 'hospital' || role === 'bank') { 
+                label.innerText = (role === 'hospital') ? 'Hospital Name' : 'Blood Bank Name';
+                input.placeholder = (role === 'hospital') ? 'e.g. City General Hospital' : 'e.g. Central Blood Bank';
                 locFields.style.display = 'block';
                 cityInput.required = true; addrInput.required = true;
-            } else if (role === 'bank') { 
-                label.innerText = 'Blood Bank Name'; input.placeholder = 'e.g. Central Blood Bank'; 
-                locFields.style.display = 'block';
-                cityInput.required = true; addrInput.required = true;
+
+                if (navigator.geolocation && !document.getElementById('latInput').value) {
+                    navigator.geolocation.getCurrentPosition(function(pos) {
+                        document.getElementById('latInput').value = pos.coords.latitude;
+                        document.getElementById('lngInput').value = pos.coords.longitude;
+                    }, function() {}, { timeout: 8000 });
+                }
             } else { 
                 label.innerText = 'Full Name'; input.placeholder = 'Enter your name'; 
                 locFields.style.display = 'none';

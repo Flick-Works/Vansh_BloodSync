@@ -43,50 +43,60 @@ $query = "SELECT u.id, u.name, u.role, u.city, u.address, u.phone, u.latitude, u
 
 $result = $db->query($query);
 $centers = [];
+$rawCenters = [];
+$centerIds = [];
 
 if ($result) {
     while ($row = $result->fetch_assoc()) {
-        $centerId = (int)$row['id'];
+        $cId = (int)$row['id'];
         $row['distance_km'] = (float)$row['distance_km'];
         $row['latitude'] = (float)$row['latitude'];
         $row['longitude'] = (float)$row['longitude'];
+        $rawCenters[$cId] = $row;
+        $centerIds[] = $cId;
+    }
+}
 
-        // Get full inventory for this center
-        $invRes = $db->query("SELECT blood_type, units FROM inventory WHERE center_id = $centerId");
-        $inventory = [];
-        $totalUnits = 0;
-        $matchedUnits = 0;
-        $exactUnits = 0;
-        $matchedType = '';
+// Fetch all inventory for all matching centers in a single batch query (eliminating N+1 query problem)
+$inventoryByCenter = [];
+if (!empty($centerIds)) {
+    $idsStr = implode(',', $centerIds);
+    $invRes = $db->query("SELECT center_id, blood_type, units FROM inventory WHERE center_id IN ($idsStr)");
+    if ($invRes) {
+        while ($invRow = $invRes->fetch_assoc()) {
+            $inventoryByCenter[(int)$invRow['center_id']][$invRow['blood_type']] = (int)$invRow['units'];
+        }
+    }
+}
 
-        if ($invRes) {
-            while ($invRow = $invRes->fetch_assoc()) {
-                $bt = $invRow['blood_type'];
-                $u = (int)$invRow['units'];
-                $inventory[$bt] = $u;
-                $totalUnits += $u;
+foreach ($rawCenters as $cId => $row) {
+    $inventory = $inventoryByCenter[$cId] ?? [];
+    $totalUnits = 0;
+    $matchedUnits = 0;
+    $exactUnits = 0;
+    $matchedType = '';
 
-                if (!empty($bloodType)) {
-                    if ($bt === $bloodType && $u >= $units) {
-                        $exactUnits = $u;
-                    }
-                    if (in_array($bt, $compatibleTypes) && $u >= $units && empty($matchedType)) {
-                        $matchedUnits = $u;
-                        $matchedType = $bt;
-                    }
-                }
+    foreach ($inventory as $bt => $u) {
+        $totalUnits += $u;
+        if (!empty($bloodType)) {
+            if ($bt === $bloodType && $u >= $units) {
+                $exactUnits = $u;
+            }
+            if (in_array($bt, $compatibleTypes, true) && $u >= $units && empty($matchedType)) {
+                $matchedUnits = $u;
+                $matchedType = $bt;
             }
         }
-
-        $row['inventory'] = $inventory;
-        $row['total_units'] = $totalUnits;
-        $row['is_exact_match'] = ($exactUnits > 0);
-        $row['has_stock'] = (!empty($bloodType) ? ($matchedUnits > 0) : ($totalUnits > 0));
-        $row['matched_blood_type'] = $exactUnits > 0 ? $bloodType : $matchedType;
-        $row['matched_units'] = $exactUnits > 0 ? $exactUnits : $matchedUnits;
-
-        $centers[] = $row;
     }
+
+    $row['inventory'] = $inventory;
+    $row['total_units'] = $totalUnits;
+    $row['is_exact_match'] = ($exactUnits > 0);
+    $row['has_stock'] = (!empty($bloodType) ? ($matchedUnits > 0) : ($totalUnits > 0));
+    $row['matched_blood_type'] = $exactUnits > 0 ? $bloodType : $matchedType;
+    $row['matched_units'] = $exactUnits > 0 ? $exactUnits : $matchedUnits;
+
+    $centers[] = $row;
 }
 
 echo json_encode(['status' => 'success', 'count' => count($centers), 'centers' => $centers]);

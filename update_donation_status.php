@@ -1,9 +1,16 @@
 <?php
-session_start();
+require_once 'session_check.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'bank') {
     echo json_encode(['success' => false, 'error' => 'Unauthorized']);
+    exit;
+}
+
+// CSRF protection
+$csrf_token = $_POST['csrf_token'] ?? '';
+if (!validateCsrfToken($csrf_token)) {
+    echo json_encode(['success' => false, 'error' => 'Invalid or expired security token.']);
     exit;
 }
 

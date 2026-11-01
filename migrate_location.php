@@ -54,5 +54,39 @@ foreach ($userCols as $col => $sql) {
     }
 }
 
+// Helper to check if index exists
+function indexExists($db, $table, $indexName) {
+    $res = $db->query("SHOW INDEX FROM `$table` WHERE Key_name = '$indexName'");
+    return $res && $res->num_rows > 0;
+}
+
+$indexesToAdd = [
+    'requests' => [
+        'idx_center_urgent_status' => "ALTER TABLE `requests` ADD INDEX `idx_center_urgent_status` (`center_id`, `is_urgent`, `status`, `created_at`)",
+        'idx_user_status' => "ALTER TABLE `requests` ADD INDEX `idx_user_status` (`user_id`, `status`)"
+    ],
+    'donations' => [
+        'idx_center_created' => "ALTER TABLE `donations` ADD INDEX `idx_center_created` (`center_id`, `created_at`)",
+        'idx_user_status' => "ALTER TABLE `donations` ADD INDEX `idx_user_status` (`user_id`, `status`)"
+    ]
+];
+
+foreach ($indexesToAdd as $tbl => $indexes) {
+    $checkTbl = $db->query("SHOW TABLES LIKE '$tbl'");
+    if ($checkTbl && $checkTbl->num_rows > 0) {
+        foreach ($indexes as $idxName => $sql) {
+            if (!indexExists($db, $tbl, $idxName)) {
+                if ($db->query($sql)) {
+                    echo "<p style='color:green;'>✅ Added index <code>$idxName</code> to $tbl successfully.</p>\n";
+                } else {
+                    echo "<p style='color:red;'>❌ Failed to add index <code>$idxName</code>: " . $db->error . "</p>\n";
+                }
+            } else {
+                echo "<p style='color:gray;'>ℹ️ Index <code>$idxName</code> already exists on $tbl.</p>\n";
+            }
+        }
+    }
+}
+
 echo "<p style='color:green; font-weight:bold;'>Migration completed successfully!</p>\n";
 ?>

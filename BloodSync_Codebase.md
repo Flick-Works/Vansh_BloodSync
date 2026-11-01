@@ -7,8 +7,8 @@
 ### Architectural Principles
 1. **Lightweight & High Performance:** Direct procedural PHP with MySQLi utilizing prepared statements for minimal overhead and sub-50ms execution latency.
 2. **Concurrency Safety:** Transactional pessimistic row-locking (`SELECT ... FOR UPDATE`) guarantees stock consistency during simultaneous emergency blood requests.
-3. **Graceful Degradation:** External services (Google Maps API, SMTP mail server, SMS gateways) degrade automatically to built-in local simulations (Leaflet/OSM, database notification audit trail, direct WhatsApp links) when credentials are not configured.
-4. **Defense in Depth:** Multi-layered security including Bcrypt password hashing (`PASSWORD_DEFAULT`), server-side input sanitization, HTML entity escaping via `htmlspecialchars()`, and CSV injection formula suppression.
+3. **Graceful Degradation:** External services (Google Maps API, SMTP mail server, SMS gateways) degrade automatically to built-in fallbacks (direct Google Maps directions links, database notification audit trail, direct WhatsApp click-to-chat links) when credentials are not configured.
+4. **Defense in Depth:** Multi-layered security including Apache webserver hardening (`.htaccess`), Anti-CSRF token verification across all mutations, Bcrypt password hashing (`PASSWORD_DEFAULT`), server-side input boundary validation, front-end DOM XSS entity escaping (`escapeHtml`), and CSV formula injection suppression.
 
 ---
 
@@ -18,11 +18,12 @@
 c:\xampp\htdocs\BloodSync\
 │
 ├── Configuration & Infrastructure
+│   ├── .htaccess                 # Apache server hardening, sensitive file blocking & security headers
 │   ├── .env                      # Local environment configurations (DB, API keys, SMTP)
 │   ├── .env.example              # Template environment configuration file
 │   ├── config.php                # Centralized environment loader, Maps & SMS/SMTP mailer helpers
 │   ├── db.php                    # Database connector establishing unified MySQLi connection
-│   ├── session_check.php         # Session management, authentication guards, and role verifiers
+│   ├── session_check.php         # Session management, CSRF token generation/verification, and role guards
 │   └── error_page.php            # Standalone branded error template
 │
 ├── Authentication & User Management
@@ -147,7 +148,7 @@ if ($socket) {
   - *Right Column — Request Blood:* Interactive blood request form featuring:
     - Real-time compatibility matching via `check_availability.php`.
     - Integrated HTML5 Geolocation ("Use My Current Location").
-    - Google Places Autocomplete search input with Leaflet fallback.
+    - Google Places Autocomplete search input with direct Google Maps directions fallback.
     - Modal popup presenting nearby blood banks sorted by distance.
   - *Live Notification Banner:* Polls `get_my_notifications.php` every 5 seconds to alert the user of request approvals with pickup details.
 

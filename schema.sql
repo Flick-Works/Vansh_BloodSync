@@ -58,6 +58,8 @@ CREATE TABLE `donations` (
   `units` INT DEFAULT 1,
   `status` ENUM('pending', 'completed') DEFAULT 'pending',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  KEY `idx_center_created` (`center_id`, `created_at`),
+  KEY `idx_user_status` (`user_id`, `status`),
   FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
   FOREIGN KEY (`center_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -80,6 +82,8 @@ CREATE TABLE `requests` (
   `longitude` DECIMAL(11,8) DEFAULT NULL,
   `location_address` VARCHAR(255) DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  KEY `idx_center_urgent_status` (`center_id`, `is_urgent`, `status`, `created_at`),
+  KEY `idx_user_status` (`user_id`, `status`),
   FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
   FOREIGN KEY (`center_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

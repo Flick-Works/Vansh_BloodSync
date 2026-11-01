@@ -2,6 +2,7 @@
 require_once 'session_check.php';
 requireLogin(['bank']);
 $user = getCurrentUser();
+$csrfToken = generateCsrfToken();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -298,6 +299,20 @@ $user = getCurrentUser();
     </div>
 
     <script>
+        // CSRF token for all authenticated POST requests
+        const CSRF_TOKEN = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>';
+
+        // Utility: safely escape text before inserting into innerHTML
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g,  '&amp;')
+                .replace(/</g,  '&lt;')
+                .replace(/>/g,  '&gt;')
+                .replace(/"/g,  '&quot;')
+                .replace(/'/g,  '&#039;');
+        }
+
         window.alert = function(message) {
             const overlay = document.createElement('div');
             overlay.className = 'app-alert';
@@ -486,17 +501,17 @@ $user = getCurrentUser();
                 if (d.status === 'pending') {
                     let msg = encodeURIComponent(`Hi ${d.name}, we received your pledge to donate blood at ${bankName}. Please visit us soon! 🩸`);
                     let waBtn = d.phone ? `<a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="display:inline-flex; align-items:center; background-color:#25D366; color:white; border-radius:12px; padding:2px 8px; text-decoration:none; font-size:10px; font-weight:bold;">${waLogo}WhatsApp</a>` : '';
-                    let phoneText = d.phone ? `<span style="white-space:nowrap; color:var(--text-secondary);">📱 ${d.phone}</span>` : '';
-                    let statusHtml = `<div class="list-item-right"><span class="units-pill">${d.units} units</span><button class="btn btn-success btn-sm" style="width:auto; margin-top: 4px;" onclick="confirmDonation(${d.id})">Confirm</button></div>`;
-                    let metaInfo = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px; margin-top:4px;">${phoneText} ${waBtn} <span style="white-space:nowrap; color:var(--text-muted);">· ${d.created_at}</span></div>`;
-                    pendingHtml += `<div class="list-item"><div class="list-item-left"><div class="blood-badge blood-badge-default">${d.blood_type}</div><div class="list-item-info"><h4 style="margin-bottom:0;">${d.name}</h4>${metaInfo}</div></div>${statusHtml}</div>`;
+                    let phoneText = d.phone ? `<span style="white-space:nowrap; color:var(--text-secondary);">📱 ${escapeHtml(d.phone)}</span>` : '';
+                    let statusHtml = `<div class="list-item-right"><span class="units-pill">${escapeHtml(String(d.units))} units</span><button class="btn btn-success btn-sm" style="width:auto; margin-top: 4px;" onclick="confirmDonation(${d.id})">Confirm</button></div>`;
+                    let metaInfo = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px; margin-top:4px;">${phoneText} ${waBtn} <span style="white-space:nowrap; color:var(--text-muted);">· ${escapeHtml(d.created_at)}</span></div>`;
+                    pendingHtml += `<div class="list-item"><div class="list-item-left"><div class="blood-badge blood-badge-default">${escapeHtml(d.blood_type)}</div><div class="list-item-info"><h4 style="margin-bottom:0;">${escapeHtml(d.name)}</h4>${metaInfo}</div></div>${statusHtml}</div>`;
                 } else {
                     let msg = encodeURIComponent(`Dear ${d.name}, thank you for donating blood at ${bankName}! Your contribution saves lives. 🩸 You can now download your Official Certificate of Appreciation from your BloodSync dashboard!`);
                     let waBtn = d.phone ? `<a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="display:inline-flex; align-items:center; background-color:#25D366; color:white; border-radius:12px; padding:2px 8px; text-decoration:none; font-size:10px; font-weight:bold;">${waLogo}WhatsApp</a>` : '';
-                    let phoneText = d.phone ? `<span style="white-space:nowrap; color:var(--text-secondary);">📱 ${d.phone}</span>` : '';
-                    let statusHtml = `<div class="list-item-right"><span class="badge badge-success">+${d.units} units</span></div>`;
-                    let metaInfo = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px; margin-top:4px;">${phoneText} ${waBtn} <span style="white-space:nowrap; color:var(--text-muted);">· ${d.created_at}</span></div>`;
-                    completedHtml += `<div class="list-item"><div class="list-item-left"><div class="blood-badge blood-badge-default">${d.blood_type}</div><div class="list-item-info"><h4 style="margin-bottom:0;">${d.name}</h4>${metaInfo}</div></div>${statusHtml}</div>`;
+                    let phoneText = d.phone ? `<span style="white-space:nowrap; color:var(--text-secondary);">📱 ${escapeHtml(d.phone)}</span>` : '';
+                    let statusHtml = `<div class="list-item-right"><span class="badge badge-success">+${escapeHtml(String(d.units))} units</span></div>`;
+                    let metaInfo = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px; margin-top:4px;">${phoneText} ${waBtn} <span style="white-space:nowrap; color:var(--text-muted);">· ${escapeHtml(d.created_at)}</span></div>`;
+                    completedHtml += `<div class="list-item"><div class="list-item-left"><div class="blood-badge blood-badge-default">${escapeHtml(d.blood_type)}</div><div class="list-item-info"><h4 style="margin-bottom:0;">${escapeHtml(d.name)}</h4>${metaInfo}</div></div>${statusHtml}</div>`;
                 }
             });
             
@@ -514,13 +529,13 @@ $user = getCurrentUser();
 
             filtered.forEach(req => {
                 let badgeClass = req.status==='pending'?'badge-pending':(req.status==='completed'?'badge-completed':'badge-received');
-                let waLink = req.phone ? `<a href="https://wa.me/${req.phone.replace(/[^0-9]/g,'')}" target="_blank" class="wa-link">📱${req.phone}</a>` : '';
+                let waLink = req.phone ? `<a href="https://wa.me/${req.phone.replace(/[^0-9]/g,'')}" target="_blank" class="wa-link">📱${escapeHtml(req.phone)}</a>` : '';
                 let locBadge = (req.latitude && req.longitude) 
-                    ? `<a href="request_details.php?id=${req.id}" target="_blank" class="badge" style="background:#e0f2fe; color:#0369a1; text-decoration:none; margin-left:4px; font-weight:600;" title="${req.location_address || 'View on Map'}">📍 Map</a>` 
+                    ? `<a href="request_details.php?id=${req.id}" target="_blank" class="badge" style="background:#e0f2fe; color:#0369a1; text-decoration:none; margin-left:4px; font-weight:600;" title="${escapeHtml(req.location_address || 'View on Map')}">📍 Map</a>` 
                     : '';
-                let locText = req.location_address ? ` · 📍 <span style="color:var(--text-secondary);">${req.location_address}</span>` : '';
+                let locText = req.location_address ? ` · 📍 <span style="color:var(--text-secondary);">${escapeHtml(req.location_address)}</span>` : '';
                 
-                let itemHtml = `<div class="list-item ${req.is_urgent==1?'urgent-item':''}"><div class="list-item-left"><div class="blood-badge blood-badge-default">${req.blood_type}</div><div class="list-item-info"><h4>${req.requester_name} ${req.is_urgent==1?'<span class="badge badge-urgent">URGENT</span>':''}</h4><p>${req.requester_type.toUpperCase()} · ${waLink} · ${req.created_at}${locText}</p></div></div><div class="list-item-right"><span class="units-pill">${req.units} units</span><span class="badge ${badgeClass}">${req.status}</span>${locBadge}${req.status==='pending'?`<button class="btn btn-success btn-sm" style="width:auto;" onclick="markCompleted(${req.id},'${req.blood_type}',${req.units})">Approve</button>`:''}</div></div>`;
+                let itemHtml = `<div class="list-item ${req.is_urgent==1?'urgent-item':''}"><div class="list-item-left"><div class="blood-badge blood-badge-default">${escapeHtml(req.blood_type)}</div><div class="list-item-info"><h4>${escapeHtml(req.requester_name)} ${req.is_urgent==1?'<span class="badge badge-urgent">URGENT</span>':''}</h4><p>${escapeHtml(req.requester_type.toUpperCase())} · ${waLink} · ${escapeHtml(req.created_at)}${locText}</p></div></div><div class="list-item-right"><span class="units-pill">${escapeHtml(String(req.units))} units</span><span class="badge ${badgeClass}">${escapeHtml(req.status)}</span>${locBadge}${req.status==='pending'?`<button class="btn btn-success btn-sm" style="width:auto;" onclick="markCompleted(${req.id},'${escapeHtml(req.blood_type)}',${req.units})">Approve</button>`:''}</div></div>`;
                 
                 if (req.status === 'pending') {
                     pendingHtml += itemHtml;
@@ -539,7 +554,7 @@ $user = getCurrentUser();
             fetch('update_request_status.php', {
                 method: 'POST', 
                 headers: {'Content-Type': 'application/x-www-form-urlencoded'}, 
-                body: `id=${id}&status=completed&deduct_blood=${encodeURIComponent(bloodType)}&deduct_units=${units}` 
+                body: `id=${id}&status=completed&deduct_blood=${encodeURIComponent(bloodType)}&deduct_units=${units}&csrf_token=${encodeURIComponent(CSRF_TOKEN)}` 
             })
             .then(r => r.json())
             .then(res => {
@@ -629,7 +644,11 @@ $user = getCurrentUser();
 
         function confirmDonation(id) {
             openActionConfirm('Confirm that this user has successfully donated? This will increment your inventory.', () => {
-                fetch('update_donation_status.php', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:`donation_id=${id}&action=confirm` })
+                fetch('update_donation_status.php', { 
+                    method:'POST', 
+                    headers:{'Content-Type':'application/x-www-form-urlencoded'}, 
+                    body:`donation_id=${id}&action=confirm&csrf_token=${encodeURIComponent(CSRF_TOKEN)}` 
+                })
                 .then(r=>r.json()).then(d => { 
                     if(!d.success) alert(d.error || 'Unknown error'); 
                     else loadData(); 
@@ -664,7 +683,7 @@ $user = getCurrentUser();
             fetch('update_inventory.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+                body: JSON.stringify({...payload, csrf_token: CSRF_TOKEN})
             }).then(r=>r.json()).then(res => {
                 if(res.success) {
                     closeInventoryModal();
@@ -676,7 +695,13 @@ $user = getCurrentUser();
         }
 
         loadData();
-        setInterval(loadData, 3000);
+        // Pause polling when the tab is not visible to reduce server load
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') loadData();
+        });
+        setInterval(function() {
+            if (document.visibilityState === 'visible') loadData();
+        }, 10000);
     </script>
     <script src="mobile-nav.js?v=1" defer></script>
 </body>

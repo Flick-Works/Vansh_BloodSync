@@ -371,16 +371,16 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
                 const marker = new google.maps.Marker({
                     position: reqPos,
                     map: map,
-                    title: "Blood Requirement: <?php echo addslashes($req['requester_name']); ?>",
+                    title: <?php echo json_encode("Blood Requirement: " . $req['requester_name']); ?>,
                     animation: google.maps.Animation.DROP
                 });
 
                 const infoWindow = new google.maps.InfoWindow({
                     content: `
                         <div style="padding:6px; font-family:sans-serif;">
-                            <strong style="color:#dc2626;"><?php echo addslashes($req['blood_type']); ?> Blood Needed</strong><br>
-                            <span style="font-size:12px; color:#334155;"><?php echo addslashes($req['requester_name']); ?> · <?php echo (int)$req['units']; ?> Units</span><br>
-                            <span style="font-size:11px; color:#64748b;"><?php echo addslashes($req['location_address'] ?: 'Emergency Location'); ?></span>
+                            <strong style="color:#dc2626;"><?php echo htmlspecialchars($req['blood_type'], ENT_QUOTES, 'UTF-8'); ?> Blood Needed</strong><br>
+                            <span style="font-size:12px; color:#334155;"><?php echo htmlspecialchars($req['requester_name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo (int)$req['units']; ?> Units</span><br>
+                            <span style="font-size:11px; color:#64748b;"><?php echo htmlspecialchars($req['location_address'] ?: 'Emergency Location', ENT_QUOTES, 'UTF-8'); ?></span>
                         </div>
                     `
                 });

@@ -2,8 +2,8 @@
 header('Content-Type: application/json');
 require_once 'db.php';
 
-$city = isset($_GET['city']) ? $db->real_escape_string($_GET['city']) : '';
-$search = isset($_GET['search']) ? $db->real_escape_string($_GET['search']) : '';
+$city = isset($_GET['city']) ? trim($_GET['city']) : '';
+$search = isset($_GET['search']) ? trim($_GET['search']) : '';
 if (isset($_GET['blood_type']) && !is_string($_GET['blood_type'])) {
     http_response_code(400);
     echo json_encode(['error' => 'Invalid blood type filter']);
@@ -18,29 +18,47 @@ if ($requestedBloodType !== '' && !in_array($requestedBloodType, $validBloodType
     echo json_encode(['error' => 'Invalid blood type filter']);
     exit;
 }
-$bloodType = $requestedBloodType === '' ? '' : $db->real_escape_string($requestedBloodType);
 
-$where = "role IN ('hospital', 'bank')";
+$whereClauses = ["role IN ('hospital', 'bank')"];
+$params = [];
+$types = "";
+
 if (!empty($city) && $city !== 'All') {
-    $where .= " AND city = '$city'";
+    $whereClauses[] = "city = ?";
+    $params[] = $city;
+    $types .= "s";
 }
 if (!empty($search)) {
-    $where .= " AND (name LIKE '%$search%' OR address LIKE '%$search%')";
+    $whereClauses[] = "(name LIKE ? OR address LIKE ?)";
+    $searchWild = '%' . $search . '%';
+    $params[] = $searchWild;
+    $params[] = $searchWild;
+    $types .= "ss";
 }
-if ($bloodType !== '') {
-    $where .= " AND EXISTS (SELECT 1 FROM inventory i WHERE i.center_id = u.id AND i.blood_type = '$bloodType' AND i.units > 0)";
+if ($requestedBloodType !== '') {
+    $whereClauses[] = "EXISTS (SELECT 1 FROM inventory i WHERE i.center_id = u.id AND i.blood_type = ? AND i.units > 0)";
+    $params[] = $requestedBloodType;
+    $types .= "s";
 }
 
+$whereSql = implode(" AND ", $whereClauses);
 $query = "SELECT u.id, u.name, u.role, u.city, u.address, u.phone,
                  (SELECT GROUP_CONCAT(blood_type SEPARATOR ', ') FROM inventory WHERE center_id = u.id AND units > 0) as available_groups
-          FROM users u WHERE $where ORDER BY u.city ASC, u.name ASC";
-$result = $db->query($query);
-$centers = [];
+          FROM users u WHERE $whereSql ORDER BY u.city ASC, u.name ASC";
 
+$stmt = $db->prepare($query);
+if (!empty($params)) {
+    $stmt->bind_param($types, ...$params);
+}
+$stmt->execute();
+$result = $stmt->get_result();
+
+$centers = [];
 if ($result) {
     while ($row = $result->fetch_assoc()) {
         $centers[] = $row;
     }
 }
 echo json_encode($centers);
+exit;
 ?>
