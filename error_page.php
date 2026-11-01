@@ -10,7 +10,8 @@ function showBloodSyncError($message, $backUrl = 'index.html') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Something went wrong — BloodSync</title>
-    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
+    <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
+    <link rel="stylesheet" href="ruby-glass.css?v=8">
 </head>
 <body>
     <main class="error-page">

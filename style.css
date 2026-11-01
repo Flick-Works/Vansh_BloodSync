@@ -3239,6 +3239,847 @@ body:has(.auth-layout) .auth-footer a:hover {
     color: var(--primary) !important;
 }
 
+body:has(.auth-layout) .auth-aside {
+    border-color: rgba(255, 255, 255, 0.34) !important;
+    color: #fffaf7 !important;
+    background:
+        radial-gradient(ellipse at 18% 0%, rgba(255, 247, 244, 0.56) 0%, rgba(255, 235, 231, 0.18) 23%, transparent 48%),
+        radial-gradient(ellipse at 100% 88%, rgba(255, 76, 96, 0.5), transparent 45%),
+        linear-gradient(148deg, rgba(151, 24, 49, 0.96), rgba(205, 35, 62, 0.94) 52%, rgba(139, 20, 45, 0.96)) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -36px 70px rgba(91, 13, 34, 0.16),
+        inset -1px 0 0 rgba(255, 255, 255, 0.18),
+        0 18px 48px rgba(126, 24, 45, 0.14) !important;
+    backdrop-filter: blur(26px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+}
+
+body:has(.auth-layout) .auth-aside-copy h2,
+body:has(.auth-layout) .auth-aside-note strong {
+    color: #fffaf7 !important;
+}
+
+body:has(.auth-layout) .auth-aside-copy p,
+body:has(.auth-layout) .auth-aside-note {
+    color: rgba(255, 250, 247, 0.82) !important;
+}
+
+body:has(.auth-layout) .auth-aside-note {
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+body:has(.auth-layout) .auth-aside-brand span {
+    border-color: rgba(255, 255, 255, 0.4) !important;
+    color: #fffaf7 !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+
+body:has(.auth-layout) .auth-aside {
+    background:
+        radial-gradient(ellipse at 18% 0%, rgba(255, 247, 244, 0.56) 0%, rgba(255, 235, 231, 0.18) 23%, transparent 48%),
+        radial-gradient(ellipse at 100% 88%, rgba(255, 76, 96, 0.5), transparent 45%),
+        linear-gradient(148deg, rgba(151, 24, 49, 0.96), rgba(205, 35, 62, 0.94) 52%, rgba(139, 20, 45, 0.96)) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -36px 70px rgba(91, 13, 34, 0.16),
+        inset -1px 0 0 rgba(255, 255, 255, 0.18),
+        0 18px 48px rgba(126, 24, 45, 0.14) !important;
+    backdrop-filter: blur(26px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+}
+
+body:has(.auth-layout) .auth-aside-copy h2,
+body:has(.auth-layout) .auth-aside-note strong {
+    color: #fffaf7 !important;
+}
+
+body:has(.auth-layout) .auth-aside-copy p,
+body:has(.auth-layout) .auth-aside-note {
+    color: rgba(255, 250, 247, 0.86) !important;
+}
+/* Final ruby-glass cascade */
+body,
+body:has(.landing-page),
+body:has(.user-dashboard),
+body:has(.bank-dashboard),
+body:has(.auth-layout) {
+    color: #2e292b !important;
+    background:
+        radial-gradient(ellipse at 8% 7%, rgba(222, 54, 77, 0.16), transparent 34rem),
+        radial-gradient(ellipse at 92% 70%, rgba(180, 111, 92, 0.1), transparent 36rem),
+        linear-gradient(145deg, #f7f2f2, #ece9e9) !important;
+    background-attachment: fixed !important;
+}
+
+.nav-btn-primary,
+.nav-btn-success,
+.btn.btn-primary,
+.btn-primary,
+.btn-success,
+.landing-primary-action,
+body:has(.landing-page) .navbar-actions .nav-btn-primary,
+body:has(.auth-layout) .auth-body .btn,
+.logout-confirm,
+.app-alert-dialog button,
+.print-btn {
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    border-radius: 999px !important;
+    color: #fffafa !important;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.04) 40%, rgba(84, 5, 25, 0.22)),
+        linear-gradient(120deg, rgba(228, 48, 73, 0.9), rgba(188, 24, 53, 0.9) 58%, rgba(137, 18, 44, 0.92)) !important;
+    box-shadow:
+        0 9px 24px rgba(144, 24, 47, 0.23),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        inset 0 -1px 0 rgba(92, 8, 29, 0.16) !important;
+    text-shadow: 0 1px 1px rgba(86, 13, 30, 0.18) !important;
+    backdrop-filter: blur(18px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+}
+
+.nav-btn:not(.nav-btn-primary):not(.nav-btn-success),
+.btn-outline,
+.landing-secondary-action,
+.closing-actions a,
+.logout-cancel {
+    border: 1px solid rgba(255, 255, 255, 0.86) !important;
+    border-radius: 999px !important;
+    color: #5f5557 !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.2)),
+        rgba(255, 255, 255, 0.34) !important;
+    box-shadow: 0 7px 20px rgba(70, 43, 46, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(18px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+}
+
+.card,
+.stat-card,
+.dashboard-stat,
+.portal-card,
+.filter-bar,
+.center-card,
+.side-info-card,
+.success-box,
+.error-card,
+.logout-dialog,
+.app-alert-dialog,
+.page-header,
+.user-dashboard .page-header,
+.bank-dashboard .page-header,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .card,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .stat-card,
+.page-wrapper:not(.user-dashboard):not(.bank-dashboard):not(.landing-page) .card {
+    border-color: rgba(255, 255, 255, 0.84) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.34) 58%, rgba(191, 32, 59, 0.05)),
+        rgba(255, 255, 255, 0.32) !important;
+    box-shadow: 0 14px 36px rgba(76, 43, 47, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(22px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+}
+
+.landing-visual,
+.landing-portals .portal-card,
+.landing-closing,
+.visual-caption,
+.visual-stamp {
+    border-color: rgba(255, 255, 255, 0.84) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.34) 58%, rgba(191, 32, 59, 0.07)),
+        rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 18px 46px rgba(76, 43, 47, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+
+.form-input,
+.form-select,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .form-input,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .form-select {
+    border-color: rgba(255, 255, 255, 0.86) !important;
+    color: #2e292b !important;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.26)), rgba(255, 255, 255, 0.36) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 3px 12px rgba(72, 43, 47, 0.035) !important;
+    backdrop-filter: blur(16px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+}
+
+.modal,
+.logout-modal,
+.app-alert,
+#eligibilityModal {
+    background: rgba(58, 25, 32, 0.24) !important;
+    backdrop-filter: blur(18px) saturate(125%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(125%) !important;
+}
+
+.modal > .card,
+.modal > .modal-dialog,
+.logout-dialog,
+.app-alert-dialog,
+#eligibilityModal > div {
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.54)),
+        rgba(255, 248, 249, 0.58) !important;
+}
+
+body:has(.auth-layout) .role-tabs {
+    border-color: rgba(255, 255, 255, 0.86) !important;
+    background: rgba(134, 48, 62, 0.12) !important;
+}
+
+body:has(.auth-layout) .role-tabs::before {
+    border: 1px solid rgba(255, 255, 255, 0.94) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.22) 46%, rgba(191, 32, 59, 0.18)),
+        rgba(255, 248, 249, 0.82) !important;
+    box-shadow: 0 6px 18px rgba(129, 25, 45, 0.18), inset 0 1px 0 #fff !important;
+}
+
+body:has(.auth-layout) .role-tab.active {
+    color: #a51d35 !important;
+}
+*** End of File
+
+/* Keep the final tokens and glass controls ahead of legacy page overrides. */
+body,
+body:has(.landing-page),
+body:has(.user-dashboard),
+body:has(.bank-dashboard),
+body:has(.auth-layout) {
+    color: #2e292b !important;
+    background:
+        radial-gradient(ellipse at 8% 7%, rgba(222, 54, 77, 0.16), transparent 34rem),
+        radial-gradient(ellipse at 92% 70%, rgba(180, 111, 92, 0.1), transparent 36rem),
+        linear-gradient(145deg, #f7f2f2, #ece9e9) !important;
+    background-attachment: fixed !important;
+}
+
+.nav-btn-primary,
+.nav-btn-success,
+.btn.btn-primary,
+.btn-primary,
+.btn-success,
+.landing-primary-action,
+body:has(.landing-page) .navbar-actions .nav-btn-primary,
+body:has(.auth-layout) .auth-body .btn,
+.logout-confirm,
+.app-alert-dialog button,
+.print-btn {
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    border-radius: 999px !important;
+    color: #fffafa !important;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.04) 40%, rgba(84, 5, 25, 0.22)),
+        linear-gradient(120deg, rgba(228, 48, 73, 0.9), rgba(188, 24, 53, 0.9) 58%, rgba(137, 18, 44, 0.92)) !important;
+    box-shadow:
+        0 9px 24px rgba(144, 24, 47, 0.23),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        inset 0 -1px 0 rgba(92, 8, 29, 0.16) !important;
+    text-shadow: 0 1px 1px rgba(86, 13, 30, 0.18) !important;
+    backdrop-filter: blur(18px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+}
+
+.nav-btn-primary:hover,
+.nav-btn-success:hover,
+.btn.btn-primary:hover,
+.btn-primary:hover,
+.btn-success:hover,
+.landing-primary-action:hover,
+body:has(.landing-page) .navbar-actions .nav-btn-primary:hover,
+body:has(.auth-layout) .auth-body .btn:hover,
+.logout-confirm:hover,
+.app-alert-dialog button:hover,
+.print-btn:hover {
+    color: #fff !important;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.08) 42%, rgba(84, 5, 25, 0.26)),
+        linear-gradient(120deg, rgba(237, 58, 83, 0.95), rgba(194, 27, 57, 0.95) 58%, rgba(149, 20, 48, 0.96)) !important;
+    box-shadow: 0 12px 28px rgba(144, 24, 47, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.84) !important;
+}
+
+.nav-btn:not(.nav-btn-primary):not(.nav-btn-success),
+.btn-outline,
+.landing-secondary-action,
+.closing-actions a,
+.logout-cancel {
+    border: 1px solid rgba(255, 255, 255, 0.86) !important;
+    border-radius: 999px !important;
+    color: #5f5557 !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.2)),
+        rgba(255, 255, 255, 0.34) !important;
+    box-shadow: 0 7px 20px rgba(70, 43, 46, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(18px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+}
+
+.card,
+.stat-card,
+.dashboard-stat,
+.portal-card,
+.filter-bar,
+.center-card,
+.side-info-card,
+.success-box,
+.error-card,
+.logout-dialog,
+.app-alert-dialog,
+.page-header,
+.user-dashboard .page-header,
+.bank-dashboard .page-header,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .card,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .stat-card,
+.page-wrapper:not(.user-dashboard):not(.bank-dashboard):not(.landing-page) .card {
+    border-color: rgba(255, 255, 255, 0.84) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.34) 58%, rgba(191, 32, 59, 0.05)),
+        rgba(255, 255, 255, 0.32) !important;
+    box-shadow: 0 14px 36px rgba(76, 43, 47, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(22px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+}
+
+.modal,
+.logout-modal,
+.app-alert,
+#eligibilityModal {
+    background: rgba(58, 25, 32, 0.24) !important;
+    backdrop-filter: blur(18px) saturate(125%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(125%) !important;
+}
+
+.modal > .card,
+.modal > .modal-dialog,
+.logout-dialog,
+.app-alert-dialog,
+#eligibilityModal > div {
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.54)),
+        rgba(255, 248, 249, 0.58) !important;
+}
+
+body:has(.auth-layout) .role-tabs {
+    border-color: rgba(255, 255, 255, 0.86) !important;
+    background: rgba(134, 48, 62, 0.12) !important;
+}
+
+body:has(.auth-layout) .role-tabs::before {
+    border: 1px solid rgba(255, 255, 255, 0.94) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.22) 46%, rgba(191, 32, 59, 0.18)),
+        rgba(255, 248, 249, 0.82) !important;
+    box-shadow: 0 6px 18px rgba(129, 25, 45, 0.18), inset 0 1px 0 #fff !important;
+}
+
+body:has(.auth-layout) .role-tab.active {
+    color: #a51d35 !important;
+}
+
+/* ========== BLOODSYNC RUBY GLASS SYSTEM ========== */
+:root {
+    --primary: #bf203b !important;
+    --primary-hover: #97182f !important;
+    --primary-light: rgba(191, 32, 59, 0.1) !important;
+    --primary-glow: rgba(191, 32, 59, 0.18) !important;
+    --accent: #a16d52 !important;
+    --accent-light: rgba(161, 109, 82, 0.1) !important;
+    --bg: #f0eeee !important;
+    --surface: rgba(255, 255, 255, 0.66) !important;
+    --surface-alt: rgba(255, 255, 255, 0.46) !important;
+    --surface-hover: rgba(255, 255, 255, 0.78) !important;
+    --text: #2e292b !important;
+    --text-secondary: #62585a !important;
+    --text-muted: #83797a !important;
+    --border: rgba(255, 255, 255, 0.76) !important;
+    --success: #47745f !important;
+    --success-bg: rgba(91, 145, 112, 0.1) !important;
+    --success-border: rgba(91, 145, 112, 0.23) !important;
+    --warning: #8c6841 !important;
+    --warning-bg: rgba(177, 134, 78, 0.11) !important;
+    --warning-border: rgba(177, 134, 78, 0.24) !important;
+    --danger: #b51e38 !important;
+    --danger-bg: rgba(191, 32, 59, 0.1) !important;
+    --danger-border: rgba(191, 32, 59, 0.24) !important;
+    --info: #5d7076 !important;
+    --info-bg: rgba(105, 137, 147, 0.1) !important;
+    --info-border: rgba(105, 137, 147, 0.22) !important;
+    --shadow-glow: 0 10px 28px rgba(191, 32, 59, 0.2) !important;
+}
+
+body,
+body:has(.auth-layout) {
+    background:
+        radial-gradient(ellipse at 8% 7%, rgba(222, 54, 77, 0.16), transparent 34rem),
+        radial-gradient(ellipse at 92% 70%, rgba(180, 111, 92, 0.1), transparent 36rem),
+        linear-gradient(145deg, #f7f2f2, #ece9e9) !important;
+    background-attachment: fixed !important;
+}
+
+.navbar {
+    border-bottom-color: rgba(255, 255, 255, 0.78) !important;
+    background: rgba(255, 251, 251, 0.66) !important;
+    box-shadow: 0 8px 26px rgba(79, 39, 45, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(26px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(145%) !important;
+}
+
+.navbar-brand .logo,
+.card-header-icon,
+.stat-icon,
+.dashboard-stat-icon,
+.portal-icon,
+.impact-icon,
+.reassurance-mark,
+.logout-icon,
+.app-alert-icon,
+.error-card-icon,
+.content-state-icon {
+    border: 1px solid rgba(255, 255, 255, 0.84) !important;
+    color: var(--primary) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(191, 32, 59, 0.12)),
+        rgba(255, 255, 255, 0.35) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 4px 12px rgba(115, 39, 51, 0.07) !important;
+    backdrop-filter: blur(16px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+}
+
+.nav-btn,
+.btn,
+.landing-secondary-action,
+.closing-actions a,
+.logout-cancel,
+#eligibilityModal button {
+    min-height: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.84) !important;
+    border-radius: 999px !important;
+    color: var(--text-secondary) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.18)),
+        rgba(255, 255, 255, 0.42) !important;
+    box-shadow: 0 7px 20px rgba(70, 43, 46, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(18px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+}
+
+.nav-btn:hover,
+.btn:hover,
+.landing-secondary-action:hover,
+.closing-actions a:hover,
+.logout-cancel:hover,
+#eligibilityModal button:hover {
+    border-color: rgba(255, 255, 255, 0.98) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.3)),
+        rgba(255, 255, 255, 0.56) !important;
+    box-shadow: 0 10px 24px rgba(70, 43, 46, 0.1), inset 0 1px 0 #fff !important;
+    transform: translateY(-1px);
+}
+
+.nav-btn-primary,
+.nav-btn-success,
+.btn-primary,
+.btn-success,
+.landing-primary-action,
+body:has(.landing-page) .navbar-actions .nav-btn-primary,
+body:has(.auth-layout) .auth-body .btn,
+.logout-confirm,
+.app-alert-dialog button,
+.print-btn {
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    border-radius: 999px !important;
+    color: #fffafa !important;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.05) 40%, rgba(84, 5, 25, 0.22)),
+        linear-gradient(120deg, rgba(222, 48, 73, 0.88), rgba(178, 24, 53, 0.88) 58%, rgba(137, 18, 44, 0.91)) !important;
+    box-shadow:
+        0 9px 24px rgba(144, 24, 47, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.74),
+        inset 0 -1px 0 rgba(92, 8, 29, 0.16) !important;
+    text-shadow: 0 1px 1px rgba(86, 13, 30, 0.18);
+    backdrop-filter: blur(18px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+}
+
+.nav-btn-primary:hover,
+.nav-btn-success:hover,
+.btn-primary:hover,
+.btn-success:hover,
+.landing-primary-action:hover,
+body:has(.landing-page) .navbar-actions .nav-btn-primary:hover,
+body:has(.auth-layout) .auth-body .btn:hover,
+.logout-confirm:hover,
+.app-alert-dialog button:hover,
+.print-btn:hover {
+    color: #fff !important;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.08) 42%, rgba(84, 5, 25, 0.26)),
+        linear-gradient(120deg, rgba(237, 58, 83, 0.94), rgba(194, 27, 57, 0.94) 58%, rgba(149, 20, 48, 0.95)) !important;
+    box-shadow:
+        0 12px 28px rgba(144, 24, 47, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.84),
+        inset 0 -1px 0 rgba(92, 8, 29, 0.18) !important;
+}
+
+.nav-btn-highlight,
+.nav-btn-highlight:hover {
+    color: #a52239 !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(191, 32, 59, 0.1)),
+        rgba(255, 255, 255, 0.38) !important;
+}
+
+.card,
+.stat-card,
+.dashboard-stat,
+.portal-card,
+.filter-bar,
+.center-card,
+.side-info-card,
+.success-box,
+.error-card,
+.logout-dialog,
+.app-alert-dialog,
+.page-header,
+.user-dashboard .page-header,
+.bank-dashboard .page-header,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .card,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .stat-card,
+.page-wrapper:not(.user-dashboard):not(.bank-dashboard):not(.landing-page) .card {
+    border: 1px solid rgba(255, 255, 255, 0.82) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.34) 58%, rgba(191, 32, 59, 0.045)),
+        rgba(255, 255, 255, 0.34) !important;
+    box-shadow:
+        0 14px 36px rgba(76, 43, 47, 0.075),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(22px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+}
+
+.card:hover,
+.stat-card:hover,
+.dashboard-stat:hover,
+.center-card:hover,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .card:hover {
+    border-color: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: 0 18px 42px rgba(76, 43, 47, 0.1), inset 0 1px 0 #fff !important;
+}
+
+.card-header,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .card-header,
+.page-wrapper:not(.user-dashboard):not(.bank-dashboard):not(.landing-page) .card-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.68) !important;
+    background:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.18)),
+        rgba(255, 255, 255, 0.18) !important;
+    background-image:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.18)),
+        none !important;
+}
+
+.card-body,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .card-body,
+.page-wrapper:not(.user-dashboard):not(.bank-dashboard):not(.landing-page) .card-body,
+.user-dashboard .card-body,
+.bank-dashboard .card-body {
+    background: rgba(255, 255, 255, 0.18) !important;
+}
+
+.form-input,
+.form-select,
+.select2-container .select2-selection--single,
+.select2-dropdown,
+.select2-search__field,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .form-input,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .form-select {
+    border: 1px solid rgba(255, 255, 255, 0.86) !important;
+    border-radius: 13px !important;
+    color: var(--text) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.26)),
+        rgba(255, 255, 255, 0.36) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 3px 12px rgba(72, 43, 47, 0.035) !important;
+    backdrop-filter: blur(16px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+}
+
+.form-input:focus,
+.form-select:focus,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .form-input:focus,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .form-select:focus {
+    border-color: rgba(191, 32, 59, 0.42) !important;
+    background: rgba(255, 255, 255, 0.64) !important;
+    box-shadow: 0 0 0 4px rgba(191, 32, 59, 0.1), inset 0 1px 0 #fff !important;
+}
+
+.list-item,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .list-item {
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    border-radius: 15px !important;
+    background:
+        linear-gradient(130deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.24)),
+        rgba(255, 255, 255, 0.24) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.76) !important;
+    backdrop-filter: blur(16px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
+}
+
+.list-item:hover,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .list-item:hover {
+    border-color: rgba(255, 255, 255, 0.98) !important;
+    background: rgba(255, 255, 255, 0.52) !important;
+}
+
+.list-item.urgent-item,
+.list-item.critical-item,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .list-item.urgent-item,
+.page-wrapper:is(.user-dashboard, .bank-dashboard) .list-item.critical-item {
+    border-color: rgba(191, 32, 59, 0.22) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.54), rgba(191, 32, 59, 0.1)) !important;
+}
+
+.badge,
+.badge-pending,
+.badge-completed,
+.badge-received,
+.badge-urgent,
+.badge-critical,
+.badge-success,
+.center-role,
+.units-pill,
+.dashboard-status,
+.sound-status,
+.sound-status.is-enabled {
+    border: 1px solid rgba(255, 255, 255, 0.82) !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.44) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(14px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(135%) !important;
+}
+
+.badge-urgent,
+.badge-critical {
+    border-color: rgba(191, 32, 59, 0.22) !important;
+    color: #a51d35 !important;
+    background: rgba(191, 32, 59, 0.1) !important;
+}
+
+.dashboard-stat-icon.stat-icon-blue,
+.dashboard-stat-icon.stat-icon-green,
+.stat-icon-requests,
+.stat-icon-donations {
+    border: 1px solid rgba(255, 255, 255, 0.82) !important;
+    background: rgba(255, 255, 255, 0.48) !important;
+}
+
+.content-state {
+    border: 1px solid rgba(255, 255, 255, 0.78) !important;
+    border-radius: 18px !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.24)),
+        rgba(255, 255, 255, 0.22) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+}
+
+.urgent-toggle,
+.error-msg,
+.error-card-icon {
+    border-color: rgba(191, 32, 59, 0.2) !important;
+    background: rgba(191, 32, 59, 0.08) !important;
+}
+
+.urgent-toggle span,
+.error-msg,
+.error-card-icon {
+    color: #a51d35 !important;
+}
+
+.modal,
+.logout-modal,
+.app-alert,
+#eligibilityModal {
+    background: rgba(58, 25, 32, 0.24) !important;
+    backdrop-filter: blur(18px) saturate(125%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(125%) !important;
+}
+
+.modal > .card,
+.modal > .modal-dialog,
+.logout-dialog,
+.app-alert-dialog,
+#eligibilityModal > div {
+    border: 1px solid rgba(255, 255, 255, 0.84) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.54)),
+        rgba(255, 248, 249, 0.58) !important;
+    box-shadow: 0 28px 80px rgba(61, 25, 32, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(28px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(145%) !important;
+}
+
+.logout-actions button,
+.modal button:not(.btn),
+.app-alert-dialog button,
+.logout-dialog button {
+    border: 1px solid rgba(255, 255, 255, 0.82) !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86) !important;
+}
+
+.portal-link,
+.landing-copy h1 span,
+.landing-secondary-action span,
+.landing-eyebrow,
+.section-kicker,
+.impact-label > span,
+.hero-index span,
+.age-preview,
+.info-row > span:first-child,
+.error-card-label {
+    color: var(--primary) !important;
+}
+
+.landing-visual,
+.landing-portals .portal-card,
+.landing-portals .portal-card:hover,
+.landing-closing {
+    border: 1px solid rgba(255, 255, 255, 0.84) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.34) 58%, rgba(191, 32, 59, 0.07)),
+        rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 18px 46px rgba(76, 43, 47, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+
+.landing-closing h2,
+.landing-closing h2 em,
+.landing-closing .section-kicker,
+.landing-closing .closing-actions p {
+    color: var(--text) !important;
+}
+
+.visual-caption,
+.visual-stamp {
+    border: 1px solid rgba(255, 255, 255, 0.84) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(191, 32, 59, 0.1)),
+        rgba(255, 255, 255, 0.4) !important;
+    box-shadow: 0 8px 22px rgba(76, 43, 47, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(18px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+}
+
+body:has(.auth-layout) .auth-layout,
+body:has(.auth-layout) .auth-card {
+    border-color: rgba(255, 255, 255, 0.84) !important;
+    background: rgba(255, 255, 255, 0.48) !important;
+    box-shadow: 0 28px 76px rgba(76, 43, 47, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(26px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(145%) !important;
+}
+
+body:has(.auth-layout) .role-tabs {
+    background: rgba(134, 48, 62, 0.12) !important;
+}
+
+body:has(.auth-layout) .role-tabs::before {
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.22) 46%, rgba(191, 32, 59, 0.18)),
+        rgba(255, 248, 249, 0.82) !important;
+    background-image:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.22) 46%, rgba(191, 32, 59, 0.18)),
+        none !important;
+    box-shadow: 0 6px 18px rgba(129, 25, 45, 0.18), inset 0 1px 0 #fff !important;
+}
+
+body:has(.auth-layout) .role-tab.active {
+    color: #a51d35 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-btn:hover,
+    .btn:hover,
+    .landing-secondary-action:hover,
+    .closing-actions a:hover,
+    .logout-cancel:hover,
+    #eligibilityModal button:hover {
+        transform: none;
+    }
+}
+
+body:has(.auth-layout) .role-tabs {
+    border-color: rgba(255, 255, 255, 0.82) !important;
+    background: rgba(108, 91, 91, 0.14) !important;
+    box-shadow: inset 0 2px 6px rgba(67, 43, 46, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+body:has(.auth-layout) .role-tabs::before {
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.12) 48%, rgba(156, 52, 68, 0.12)),
+        rgba(255, 248, 248, 0.74) !important;
+    background-image:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.12) 48%, rgba(156, 52, 68, 0.12)),
+        none !important;
+    box-shadow:
+        0 5px 16px rgba(92, 35, 46, 0.16),
+        0 1px 3px rgba(92, 35, 46, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(156, 52, 68, 0.08) !important;
+    backdrop-filter: blur(18px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+}
+
+body:has(.auth-layout) .role-tab,
+body:has(.auth-layout) .role-tab.active {
+    color: #64706c !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body:has(.auth-layout) .role-tab.active {
+    color: #8e3442 !important;
+}
+
+body:has(.auth-layout) .auth-aside {
+    border-color: rgba(255, 255, 255, 0.34) !important;
+    color: #fffaf7 !important;
+    background:
+        radial-gradient(ellipse at 88% 10%, rgba(255, 228, 218, 0.34), transparent 34%),
+        radial-gradient(ellipse at 8% 92%, rgba(156, 52, 68, 0.45), transparent 48%),
+        linear-gradient(148deg, rgba(82, 39, 46, 0.9), rgba(132, 47, 62, 0.82) 57%, rgba(160, 58, 73, 0.78)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset -1px 0 0 rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(24px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
+}
+
+body:has(.auth-layout) .auth-aside-copy h2,
+body:has(.auth-layout) .auth-aside-note strong {
+    color: #fffaf7 !important;
+}
+
+body:has(.auth-layout) .auth-aside-copy p,
+body:has(.auth-layout) .auth-aside-note {
+    color: rgba(255, 250, 247, 0.82) !important;
+}
+
+body:has(.auth-layout) .auth-aside-note {
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+body:has(.auth-layout) .auth-aside-brand span {
+    border-color: rgba(255, 255, 255, 0.4) !important;
+    color: #fffaf7 !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+
 /* Preserve BloodSync red as a translucent accent, not an opaque fill. */
 :root {
     --primary: #963b49 !important;
@@ -3398,4 +4239,59 @@ body:has(.auth-layout) .auth-aside {
 
 #eligibilityModal tbody td:first-child {
     color: var(--primary) !important;
+}
+body:has(.auth-layout) .auth-aside {
+    border-color: rgba(255, 255, 255, 0.34) !important;
+    color: #fffaf7 !important;
+    background:
+        radial-gradient(ellipse at 88% 10%, rgba(255, 228, 218, 0.34), transparent 34%),
+        radial-gradient(ellipse at 8% 92%, rgba(156, 52, 68, 0.45), transparent 48%),
+        linear-gradient(148deg, rgba(82, 39, 46, 0.9), rgba(132, 47, 62, 0.82) 57%, rgba(160, 58, 73, 0.78)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset -1px 0 0 rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(24px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
+}
+
+body:has(.auth-layout) .auth-aside-copy h2,
+body:has(.auth-layout) .auth-aside-note strong {
+    color: #fffaf7 !important;
+}
+
+body:has(.auth-layout) .auth-aside-copy p,
+body:has(.auth-layout) .auth-aside-note {
+    color: rgba(255, 250, 247, 0.82) !important;
+}
+
+body:has(.auth-layout) .auth-aside-note {
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+body:has(.auth-layout) .auth-aside-brand span {
+    border-color: rgba(255, 255, 255, 0.4) !important;
+    color: #fffaf7 !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+body:has(.auth-layout) .auth-aside {
+    background:
+        radial-gradient(ellipse at 18% 0%, rgba(255, 247, 244, 0.56) 0%, rgba(255, 235, 231, 0.18) 23%, transparent 48%),
+        radial-gradient(ellipse at 100% 88%, rgba(255, 76, 96, 0.5), transparent 45%),
+        linear-gradient(148deg, rgba(151, 24, 49, 0.96), rgba(205, 35, 62, 0.94) 52%, rgba(139, 20, 45, 0.96)) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -36px 70px rgba(91, 13, 34, 0.16),
+        inset -1px 0 0 rgba(255, 255, 255, 0.18),
+        0 18px 48px rgba(126, 24, 45, 0.14) !important;
+    backdrop-filter: blur(26px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+}
+
+body:has(.auth-layout) .auth-aside-copy h2,
+body:has(.auth-layout) .auth-aside-note strong {
+    color: #fffaf7 !important;
+}
+
+body:has(.auth-layout) .auth-aside-copy p,
+body:has(.auth-layout) .auth-aside-note {
+    color: rgba(255, 250, 247, 0.86) !important;
 }

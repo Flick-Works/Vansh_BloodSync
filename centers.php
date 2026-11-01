@@ -5,6 +5,10 @@ session_start();
 $is_logged_in = isset($_SESSION['user_id']);
 $user_name = $is_logged_in ? $_SESSION['user_name'] : '';
 $user_role = $is_logged_in ? $_SESSION['role'] : '';
+$validCities = ['All', 'Ahmedabad', 'Surat', 'Vadodara', 'Rajkot', 'Mumbai'];
+$validBloodTypes = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+$initialCity = isset($_GET['city']) && in_array($_GET['city'], $validCities, true) ? $_GET['city'] : 'All';
+$initialBloodType = isset($_GET['blood_type']) && in_array($_GET['blood_type'], $validBloodTypes, true) ? $_GET['blood_type'] : '';
 
 function getDashboardLink($role) {
     if ($role === 'user') return 'user.php';
@@ -19,7 +23,8 @@ function getDashboardLink($role) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Find Blood Centers — BloodSync</title>
-    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
+    <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
+    <link rel="stylesheet" href="ruby-glass.css?v=9">
     <style>
         .filter-bar {
             background: var(--surface);
@@ -106,7 +111,10 @@ function getDashboardLink($role) {
             <div class="logo">🩸</div>
             BloodSync
         </a>
-        <div class="navbar-actions">
+        <button class="mobile-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mainNavActions">
+            <span class="mobile-nav-toggle-icon" aria-hidden="true">☰</span>
+        </button>
+        <div class="navbar-actions" id="mainNavActions">
             <a href="centers.php" class="nav-btn nav-btn-highlight">📍 Find Centers</a>
             <?php if ($is_logged_in): ?>
                 <a href="<?php echo getDashboardLink($user_role); ?>" class="nav-btn nav-btn-primary">Dashboard</a>
@@ -119,7 +127,7 @@ function getDashboardLink($role) {
 
     <div class="page-wrapper animate-in">
         <div class="page-header">
-            <h1>📍 Find Blood Centers</h1>
+            <h1><span class="page-header-icon" aria-hidden="true">📍</span><span>Find Blood Centers</span></h1>
             <p>Locate nearby hospitals and blood banks to donate or request blood.</p>
         </div>
 
@@ -128,12 +136,18 @@ function getDashboardLink($role) {
                 <input type="text" id="searchInput" class="form-input" placeholder="Search by name or area..." aria-label="Search centers by name or area">
             </div>
             <select id="cityFilter" class="form-select" aria-label="Filter centers by city">
-                <option value="All">All Cities</option>
-                <option value="Ahmedabad">Ahmedabad</option>
-                <option value="Surat">Surat</option>
-                <option value="Vadodara">Vadodara</option>
-                <option value="Rajkot">Rajkot</option>
-                <option value="Mumbai">Mumbai</option>
+                <option value="All" <?php echo $initialCity === 'All' ? 'selected' : ''; ?>>All Cities</option>
+                <option value="Ahmedabad" <?php echo $initialCity === 'Ahmedabad' ? 'selected' : ''; ?>>Ahmedabad</option>
+                <option value="Surat" <?php echo $initialCity === 'Surat' ? 'selected' : ''; ?>>Surat</option>
+                <option value="Vadodara" <?php echo $initialCity === 'Vadodara' ? 'selected' : ''; ?>>Vadodara</option>
+                <option value="Rajkot" <?php echo $initialCity === 'Rajkot' ? 'selected' : ''; ?>>Rajkot</option>
+                <option value="Mumbai" <?php echo $initialCity === 'Mumbai' ? 'selected' : ''; ?>>Mumbai</option>
+            </select>
+            <select id="bloodTypeFilter" class="form-select" aria-label="Filter centers by available blood type">
+                <option value="">Any blood type</option>
+                <?php foreach ($validBloodTypes as $bloodType): ?>
+                    <option value="<?php echo htmlspecialchars($bloodType, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $initialBloodType === $bloodType ? 'selected' : ''; ?>><?php echo htmlspecialchars($bloodType, ENT_QUOTES, 'UTF-8'); ?></option>
+                <?php endforeach; ?>
             </select>
             <button class="btn btn-primary" id="searchButton" type="button" onclick="loadCenters()">Search</button>
         </div>
@@ -155,6 +169,7 @@ function getDashboardLink($role) {
 
         function loadCenters() {
             const city = document.getElementById('cityFilter').value;
+            const bloodType = document.getElementById('bloodTypeFilter').value;
             const search = document.getElementById('searchInput').value;
             const requestId = ++latestCenterRequest;
             const searchButton = document.getElementById('searchButton');
@@ -163,7 +178,7 @@ function getDashboardLink($role) {
             document.getElementById('centersGrid').setAttribute('aria-busy', 'true');
             setCentersState('loading', 'Finding nearby centers', 'Gathering blood banks and hospitals for you.');
             
-            fetch(`get_centers.php?city=${encodeURIComponent(city)}&search=${encodeURIComponent(search)}`)
+            fetch(`get_centers.php?city=${encodeURIComponent(city)}&blood_type=${encodeURIComponent(bloodType)}&search=${encodeURIComponent(search)}`)
                 .then(r => {
                     if (!r.ok) throw new Error(`Center search failed (${r.status})`);
                     return r.json();
@@ -252,5 +267,6 @@ function getDashboardLink($role) {
         // Load initially
         loadCenters();
     </script>
+    <script src="mobile-nav.js?v=1" defer></script>
 </body>
 </html>

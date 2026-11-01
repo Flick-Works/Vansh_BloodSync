@@ -159,12 +159,39 @@ $donation = $res->fetch_assoc();
             background: #111918;
             transform: translateY(-2px);
         }
-
         @media print {
             @page { size: landscape; margin: 0; }
             body { background: white; padding: 0; }
             .cert-container { box-shadow: none; width: 100%; height: 100vh; padding: 20px; margin:0; }
             .print-btn { display: none; }
+        }
+        @media screen {
+            body {
+                background:
+                    radial-gradient(ellipse at 8% 7%, rgba(222, 54, 77, 0.16), transparent 34rem),
+                    radial-gradient(ellipse at 92% 70%, rgba(180, 111, 92, 0.1), transparent 36rem),
+                    linear-gradient(145deg, #f7f2f2, #ece9e9);
+            }
+            .cert-container {
+                border: 1px solid rgba(255, 255, 255, 0.84);
+                background: rgba(255, 255, 255, 0.52);
+                box-shadow: 0 24px 64px rgba(76, 43, 47, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+                backdrop-filter: blur(24px) saturate(145%);
+                -webkit-backdrop-filter: blur(24px) saturate(145%);
+            }
+            .cert-border {
+                border-color: rgba(191, 32, 59, 0.72);
+                background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.52));
+            }
+            .print-btn {
+                border: 1px solid rgba(255, 255, 255, 0.8);
+                background:
+                    linear-gradient(155deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.04) 40%, rgba(84, 5, 25, 0.22)),
+                    linear-gradient(120deg, rgba(228, 48, 73, 0.9), rgba(188, 24, 53, 0.9) 58%, rgba(137, 18, 44, 0.92));
+                box-shadow: 0 9px 24px rgba(144, 24, 47, 0.23), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+                backdrop-filter: blur(18px) saturate(155%);
+                -webkit-backdrop-filter: blur(18px) saturate(155%);
+            }
         }
     </style>
 </head>

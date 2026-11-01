@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — BloodSync</title>
-    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
+    <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
+    <link rel="stylesheet" href="ruby-glass.css?v=8">
     <style>
         .auth-wrapper { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 64px); padding: 48px 24px; background: radial-gradient(circle at 15% 20%, rgba(220, 38, 38, 0.08), transparent 32%), var(--bg); }
         .auth-layout { width: min(100%, 980px); display: grid; grid-template-columns: minmax(0, 1fr) 440px; align-items: stretch; border: 1px solid var(--border); border-radius: 24px; overflow: hidden; background: var(--surface); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12); }
@@ -61,9 +62,9 @@
 
             <!-- ROLE TABS -->
             <div class="role-tabs" id="roleTabs">
-                <button class="role-tab active" onclick="setRole('user', this)">👤 User</button>
-                <button class="role-tab" onclick="setRole('hospital', this)">🚑 Hospital</button>
-                <button class="role-tab" onclick="setRole('bank', this)">🏥 Blood Bank</button>
+                <button type="button" class="role-tab active" aria-pressed="true" onclick="setRole('user', this)">👤 User</button>
+                <button type="button" class="role-tab" aria-pressed="false" onclick="setRole('hospital', this)">🚑 Hospital</button>
+                <button type="button" class="role-tab" aria-pressed="false" onclick="setRole('bank', this)">🏥 Blood Bank</button>
             </div>
 
             <div class="auth-body">
@@ -95,6 +96,7 @@
     <script>
         const params = new URLSearchParams(window.location.search);
         const roleNames = { user: '👤 User', hospital: '🚑 Hospital', bank: '🏥 Blood Bank' };
+        const roleAccountNames = { user: 'donor', hospital: 'hospital', bank: 'blood bank' };
 
         if (params.get('error')) {
             document.getElementById('error-box').style.display = 'block';
@@ -112,18 +114,27 @@
         }
 
         function setRole(role, btn) {
+            if (!Object.prototype.hasOwnProperty.call(roleNames, role)) return;
+
             document.getElementById('roleField').value = role;
-            document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+            const tabs = Array.from(document.querySelectorAll('.role-tab'));
+            const roleIndex = { user: 0, hospital: 1, bank: 2 }[role];
+            tabs.forEach((tab, index) => {
+                const isActive = index === roleIndex;
+                tab.classList.toggle('active', isActive);
+                tab.setAttribute('aria-pressed', String(isActive));
+            });
+
             const roleTabs = document.getElementById('roleTabs');
             roleTabs.classList.remove('is-hospital', 'is-bank');
             if (role === 'hospital' || role === 'bank') roleTabs.classList.add('is-' + role);
-            if (btn) btn.classList.add('active');
-            else {
-                const tabs = document.querySelectorAll('.role-tab');
-                if (role === 'user') tabs[0].classList.add('active');
-                if (role === 'hospital') tabs[1].classList.add('active');
-                if (role === 'bank') tabs[2].classList.add('active');
-            }
+            if (btn && tabs[roleIndex] !== btn) tabs[roleIndex].focus();
+
+            const isUser = role === 'user';
+            document.querySelector('.auth-header h1').innerText = isUser ? 'Welcome Back' : roleNames[role] + ' Sign In';
+            document.querySelector('.auth-header p').innerText = 'Sign in to your ' + roleAccountNames[role] + ' account';
+            document.querySelector('#loginForm button[type="submit"]').innerText = isUser ? 'Sign In' : 'Sign In as ' + (role === 'bank' ? 'Blood Bank' : 'Hospital');
+            document.getElementById('registerLink').href = 'register.html?role=' + role;
         }
 
         function togglePassword(inputId, btn) {

@@ -55,13 +55,18 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blood Request #<?php echo $req['id']; ?> Location — BloodSync</title>
-    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
+    <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
+    <link rel="stylesheet" href="ruby-glass.css?v=8">
     <style>
         .details-grid {
             display: grid;
             grid-template-columns: 1fr 1.4fr;
             gap: 24px;
             margin-top: 24px;
+        }
+        .details-grid .card-body {
+            max-height: none;
+            overflow: visible;
         }
         @media (max-width: 900px) {
             .details-grid {
@@ -108,26 +113,117 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
             font-weight: 600;
             color: var(--text);
         }
+        .location-fallback {
+            border: 1px solid rgba(255, 255, 255, 0.84) !important;
+            border-radius: 34px !important;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.34)) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+        }
+        .request-heading-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .request-heading-row h1 {
+            flex: 0 0 auto;
+        }
+        .request-statuses {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .request-details-page .blood-badge {
+            width: auto !important;
+            min-width: 44px;
+            padding: 0 14px;
+            border-radius: 999px !important;
+            flex: 0 0 auto;
+        }
+        @media (max-width: 620px) {
+            .details-grid {
+                gap: 16px;
+            }
+            .request-details-page {
+                padding: 24px 16px 40px;
+            }
+            .request-details-navbar .navbar-actions {
+                grid-template-columns: minmax(0, 1fr) auto;
+                width: 100%;
+                overflow: visible;
+            }
+            .request-details-navbar .navbar-actions .nav-btn {
+                width: auto;
+                white-space: nowrap;
+            }
+            .request-details-navbar .navbar-actions .nav-btn:first-child {
+                justify-content: center;
+                padding-right: 12px !important;
+                padding-left: 12px !important;
+            }
+            .page-header.request-page-header {
+                display: block !important;
+                padding: 18px !important;
+                margin-bottom: 18px;
+            }
+            .request-heading-row {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .request-heading-row h1 {
+                font-size: 1.65rem;
+                line-height: 1.15;
+            }
+            .request-statuses {
+                gap: 6px;
+            }
+            .request-statuses .badge {
+                max-width: 100%;
+                white-space: normal;
+                line-height: 1.25;
+            }
+            .request-submitted {
+                font-size: 0.88rem !important;
+                line-height: 1.5;
+            }
+            .meta-table tr td {
+                padding: 12px 0;
+                font-size: 0.88rem;
+            }
+            .meta-table td:first-child {
+                width: 40%;
+            }
+            .location-fallback {
+                border-radius: 28px !important;
+            }
+        }
     </style>
 </head>
 <body>
     <!-- NAVBAR -->
-    <nav class="navbar">
+    <nav class="navbar request-details-navbar">
         <a href="index.html" class="navbar-brand">
             <div class="logo">🩸</div>
             BloodSync
         </a>
-        <div class="navbar-actions">
+        <button class="mobile-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mainNavActions">
+            <span class="mobile-nav-toggle-icon" aria-hidden="true">☰</span>
+        </button>
+        <div class="navbar-actions" id="mainNavActions">
             <a href="<?php echo htmlspecialchars($backUrl); ?>" class="nav-btn nav-btn-ghost">← Back to Dashboard</a>
             <a href="logout.php" class="nav-btn nav-btn-ghost">Logout</a>
         </div>
     </nav>
 
-    <div class="page-wrapper animate-in">
-        <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
-            <div>
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+    <div class="page-wrapper request-details-page animate-in">
+        <div class="page-header request-page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+            <div class="request-heading-group">
+                <div class="request-heading-row">
                     <h1 style="margin:0;">Request #<?php echo $req['id']; ?></h1>
+                    <div class="request-statuses">
                     <?php if ($req['is_urgent']): ?>
                         <span class="badge badge-urgent">EMERGENCY / URGENT</span>
                     <?php endif; ?>
@@ -135,10 +231,10 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
                         $statusClass = $req['status'] === 'pending' ? 'badge-pending' : ($req['status'] === 'completed' ? 'badge-completed' : 'badge-received');
                     ?>
                     <span class="badge <?php echo $statusClass; ?>"><?php echo strtoupper($req['status']); ?></span>
+                    </div>
                 </div>
-                <p style="margin:0; color:var(--text-muted);">Submitted by <?php echo htmlspecialchars($req['requester_name']); ?> (<?php echo strtoupper($req['requester_type']); ?>) on <?php echo date('M d, Y H:i', strtotime($req['created_at'])); ?></p>
+                <p class="request-submitted" style="margin:0; color:var(--text-muted);">Submitted by <?php echo htmlspecialchars($req['requester_name']); ?> (<?php echo strtoupper($req['requester_type']); ?>) on <?php echo date('M d, Y H:i', strtotime($req['created_at'])); ?></p>
             </div>
-            <a href="<?php echo htmlspecialchars($backUrl); ?>" class="btn btn-outline" style="width:auto;">← Return to Dashboard</a>
         </div>
 
         <div class="details-grid">
@@ -225,7 +321,7 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
                             </a>
                         </div>
                     <?php else: ?>
-                        <div style="text-align:center; padding:50px 20px; background:#f8fafc; border-radius:var(--radius-lg); border:1px dashed var(--border);">
+                        <div class="location-fallback" style="text-align:center; padding:50px 20px;">
                             <div style="font-size:2.5rem; margin-bottom:12px;">📍</div>
                             <h3 style="font-size:1.1rem; margin-bottom:6px;">No Exact Coordinates Attached</h3>
                             <p style="color:var(--text-muted); font-size:0.9rem; max-width:400px; margin:0 auto 16px;">This request was submitted without GPS/map pin. Fulfilled at the designated center: <strong><?php echo htmlspecialchars($req['center_name']); ?></strong> (<?php echo htmlspecialchars($req['center_city']); ?>).</p>
@@ -313,5 +409,10 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
     </script>
     <?php echo renderGoogleMapsScript('initRequestMap'); ?>
     <?php endif; ?>
+    <script>
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
+    </script>
+    <script src="mobile-nav.js?v=1" defer></script>
 </body>
 </html>

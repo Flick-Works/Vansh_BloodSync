@@ -18,7 +18,8 @@ if ($res) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hospital Portal — BloodSync</title>
-    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
+    <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
+    <link rel="stylesheet" href="ruby-glass.css?v=8">
 </head>
 <body>
     <nav class="navbar" aria-label="Main navigation">
@@ -26,7 +27,10 @@ if ($res) {
             <div class="logo">🩸</div>
             BloodSync
         </a>
-        <div class="navbar-actions">
+        <button class="mobile-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mainNavActions">
+            <span class="mobile-nav-toggle-icon" aria-hidden="true">☰</span>
+        </button>
+        <div class="navbar-actions" id="mainNavActions">
             <a href="centers.php" class="nav-btn nav-btn-highlight">📍 Find Centers</a>
             <span class="nav-btn" style="color: var(--text-muted); cursor: default;">🚑 <?php echo htmlspecialchars($user['name']); ?></span>
             <a href="logout.php" id="logoutLink" class="nav-btn nav-btn-ghost" onclick="openLogoutModal(event);">Logout</a>
@@ -423,5 +427,6 @@ if ($res) {
             }
         }, 3500);
     </script>
+    <script src="mobile-nav.js?v=1" defer></script>
 </body>
 </html>

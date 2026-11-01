@@ -9,7 +9,8 @@ $user = getCurrentUser();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blood Bank Dashboard — BloodSync</title>
-    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
+    <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
+    <link rel="stylesheet" href="ruby-glass.css?v=8">
     <style>
         body:has(.bank-dashboard) { background: var(--bg); }
         .bank-dashboard { max-width: 1320px; padding-top: 40px; padding-bottom: 56px; }
@@ -127,7 +128,10 @@ $user = getCurrentUser();
             <div class="logo">🩸</div>
             BloodSync
         </a>
-        <div class="navbar-actions">
+        <button class="mobile-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mainNavActions">
+            <span class="mobile-nav-toggle-icon" aria-hidden="true">☰</span>
+        </button>
+        <div class="navbar-actions" id="mainNavActions">
             <a href="centers.php" class="nav-btn nav-btn-highlight">📍 Find Centers</a>
             <span class="nav-btn" style="color: var(--text-muted); cursor: default;">🏥 <?php echo htmlspecialchars($user['name']); ?></span>
             <a href="export_csv.php" class="nav-btn nav-btn-success">📥 Export CSV</a>
@@ -674,5 +678,6 @@ $user = getCurrentUser();
         loadData();
         setInterval(loadData, 3000);
     </script>
+    <script src="mobile-nav.js?v=1" defer></script>
 </body>
 </html>

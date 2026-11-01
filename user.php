@@ -27,7 +27,8 @@ sort($cities);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Portal — BloodSync</title>
-    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
+    <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
+    <link rel="stylesheet" href="ruby-glass.css?v=10">
     <!-- jQuery and Select2 -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -313,7 +314,10 @@ sort($cities);
             <div class="logo">🩸</div>
             BloodSync
         </a>
-        <div class="navbar-actions">
+        <button class="mobile-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mainNavActions">
+            <span class="mobile-nav-toggle-icon" aria-hidden="true">☰</span>
+        </button>
+        <div class="navbar-actions" id="mainNavActions">
             <a href="centers.php" class="nav-btn nav-btn-highlight">📍 Find Centers</a>
             <span class="nav-btn" style="color: var(--text-muted); cursor: default;">👤 <?php echo htmlspecialchars($user['name']); ?></span>
             <a href="logout.php" id="logoutLink" class="nav-btn nav-btn-ghost" onclick="openLogoutModal(event);">Logout</a>
@@ -409,7 +413,7 @@ sort($cities);
             <!-- MY REQUESTS -->
             <div class="card delay-4">
                 <div class="card-header"><h2><span class="card-header-icon">📋</span> My Requests</h2></div>
-                <div class="card-body"><div id="my-requests" class="list-container" aria-live="polite" aria-busy="true"><div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading your requests</strong></div></div></div>
+                <div class="card-body request-list-body"><div id="my-requests" class="list-container" aria-live="polite" aria-busy="true"><div class="content-state is-loading" role="status"><span class="content-state-icon"><span class="state-spinner"></span></span><strong>Loading your requests</strong></div></div></div>
             </div>
             
         </div> <!-- End of Left Column -->
@@ -812,20 +816,20 @@ sort($cities);
                     let badgeClass = isPending ? 'badge-pending' : (isComp ? 'badge-completed' : 'badge-received');
                     let statusLabel = isPending ? 'PENDING APPROVAL' : (isComp ? 'APPROVED · READY' : req.status);
 
-                    let locBadge = (req.latitude && req.longitude) 
-                        ? `<a href="request_details.php?id=${req.id}" target="_blank" class="badge" style="background:#e0f2fe; color:#0369a1; text-decoration:none; margin-left:6px; font-weight:600;" title="${req.location_address || 'View on Map'}">📍 Map</a>` 
+                    let locBadge = (req.latitude && req.longitude)
+                        ? `<a href="request_details.php?id=${req.id}" target="_blank" rel="noopener" class="badge request-map-badge" title="${req.location_address || 'View on Map'}">📍 View map</a>`
                         : '';
                     
-                    let notifBtn = isComp ? `<button type="button" class="btn btn-outline btn-sm" style="width:auto; padding:3px 8px; font-size:11px; margin-left:6px; background:white;" onclick="openUserNotifDetails(${req.id})">SMS Notice</button>` : '';
-                    let markReceivedBtn = isComp ? `<button type="button" class="btn btn-success btn-sm" style="width:auto; padding:3px 8px; font-size:11px; margin-left:6px;" onclick="confirmUserReceipt(${req.id})">✓ Received</button>` : '';
+                    let notifBtn = isComp ? `<button type="button" class="btn btn-outline btn-sm request-action-button" onclick="openUserNotifDetails(${req.id})">SMS Notice</button>` : '';
+                    let markReceivedBtn = isComp ? `<button type="button" class="btn btn-success btn-sm request-action-button" onclick="confirmUserReceipt(${req.id})">✓ Received</button>` : '';
 
                     let centerInfo = '';
                     if (isComp && req.center_name) {
-                        centerInfo = `<p class="timestamp" style="color:#15803d; font-weight:600; margin-top:2px;">🏥 Approved by: ${req.center_name} (📞 <a href="tel:${req.center_phone}" style="color:#2563eb;">${req.center_phone}</a>) · ${req.created_at}</p>`;
+                        centerInfo = `<div class="request-center-info is-approved"><span class="request-center-label">Approved by</span><strong>${req.center_name}</strong><a class="request-center-phone" href="tel:${req.center_phone}">☎ ${req.center_phone}</a><time class="request-created-at">${req.created_at}</time></div>`;
                     } else if (isPending && req.center_name) {
-                        centerInfo = `<p class="timestamp" style="color:#92400e; font-weight:500; margin-top:2px;">⏳ Sent to: ${req.center_name} (${req.center_city || 'Regional'}) · Awaiting approval · ${req.created_at}</p>`;
+                        centerInfo = `<div class="request-center-info is-pending"><span class="request-center-label">Awaiting approval from</span><strong>${req.center_name}</strong><span class="request-center-city">${req.center_city || 'Regional'}</span><time class="request-created-at">${req.created_at}</time></div>`;
                     } else {
-                        centerInfo = `<p class="timestamp">${req.created_at}</p>`;
+                        centerInfo = `<time class="request-created-at">${req.created_at}</time>`;
                     }
 
                     html += `
@@ -838,11 +842,15 @@ sort($cities);
                                 </div>
                             </div>
                             <div class="list-item-right">
-                                <span class="units-pill">${req.units} units</span>
-                                <span class="badge ${badgeClass}">${statusLabel}</span>
-                                ${locBadge}
+                                <div class="request-card-meta">
+                                    <span class="units-pill">${req.units} ${req.units == 1 ? 'unit' : 'units'}</span>
+                                    <span class="badge ${badgeClass}">${statusLabel}</span>
+                                    ${locBadge}
+                                </div>
+                                <div class="request-card-actions">
                                 ${notifBtn}
                                 ${markReceivedBtn}
+                                </div>
                             </div>
                         </div>
                     `;
@@ -1246,5 +1254,6 @@ sort($cities);
 
     </script>
     <?php echo renderGoogleMapsScript('initUserMap'); ?>
+    <script src="mobile-nav.js?v=1" defer></script>
 </body>
 </html>

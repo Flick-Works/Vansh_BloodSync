@@ -4,16 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BloodSync — Save Lives</title>
-    <link rel="stylesheet" href="style.css?v=20261031-red-glass">
+    <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
+    <link rel="stylesheet" href="ruby-glass.css?v=8">
 </head>
 <body>
     <!-- NAVBAR -->
-    <nav class="navbar" aria-label="Main navigation">
+    <nav class="navbar home-navbar" aria-label="Main navigation">
         <a href="index.html" class="navbar-brand">
             <div class="logo">🩸</div>
             BloodSync
         </a>
-        <div class="navbar-actions">
+        <button class="mobile-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="homeNavActions">
+            <span class="mobile-nav-toggle-icon" aria-hidden="true">☰</span>
+        </button>
+        <div class="navbar-actions" id="homeNavActions">
             <a onclick="document.getElementById('eligibilityModal').style.display='flex'" class="nav-btn" style="cursor: pointer;">🩸 Check Eligibility</a>
             <a href="centers.php" class="nav-btn nav-btn-highlight">📍 Find Centers</a>
             <a href="login.html" class="nav-btn nav-btn-ghost">Sign In</a>
@@ -27,6 +31,27 @@
                 <div class="landing-eyebrow"><span class="eyebrow-line"></span> A better way to give, find, and save</div>
                 <h1>When it matters most,<br><span>we bring people together.</span></h1>
                 <p class="landing-lede">One thoughtful connection can change everything. BloodSync brings donors, hospitals, and blood banks together around the care someone needs right now.</p>
+                <form class="home-center-search" action="centers.php" method="get">
+                    <label class="home-center-search-label" for="homeCity">Find centers by city and blood type</label>
+                    <div class="home-center-search-fields">
+                        <select id="homeCity" name="city" aria-label="Choose a city">
+                            <option value="All">All cities</option>
+                            <option value="Ahmedabad">Ahmedabad</option>
+                            <option value="Surat">Surat</option>
+                            <option value="Vadodara">Vadodara</option>
+                            <option value="Rajkot">Rajkot</option>
+                            <option value="Mumbai">Mumbai</option>
+                        </select>
+                        <select name="blood_type" aria-label="Choose a blood type">
+                            <option value="">Any blood type</option>
+                            <option>O+</option><option>O-</option>
+                            <option>A+</option><option>A-</option>
+                            <option>B+</option><option>B-</option>
+                            <option>AB+</option><option>AB-</option>
+                        </select>
+                        <button type="submit">Search centers <span aria-hidden="true">↗</span></button>
+                    </div>
+                </form>
                 <div class="landing-actions">
                     <a href="register.html?role=user" class="landing-primary-action">Become a donor <span aria-hidden="true">↗</span></a>
                     <a href="centers.php" class="landing-secondary-action"><span aria-hidden="true">⌖</span> Find a blood center</a>
@@ -130,5 +155,6 @@
             </div>
         </div>
     </div>
+    <script src="mobile-nav.js?v=1" defer></script>
 </body>
 </html>
