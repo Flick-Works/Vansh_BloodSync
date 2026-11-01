@@ -1,22 +1,22 @@
 <?php
 header('Content-Type: application/json');
 require_once 'session_check.php';
-if ($_SESSION['role'] !== 'bank') {
+if (!isset($_SESSION['user_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'bank') {
     echo json_encode(['success' => false, 'error' => 'Unauthorized']);
     exit;
 }
 
-$userId = $_SESSION['user_id'];
+$userId = (int)$_SESSION['user_id'];
 require_once 'db.php';
 
 $data = json_decode(file_get_contents('php://input'), true);
 
 if ($data && is_array($data)) {
+    $stmt = $db->prepare("INSERT INTO inventory (center_id, blood_type, units) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE units = ?");
     foreach ($data as $type => $units) {
-        $type = $db->real_escape_string($type);
-        $units = (int)$units;
-        // Insert or update inventory row for the blood bank
-        $db->query("INSERT INTO inventory (center_id, blood_type, units) VALUES ($userId, '$type', $units) ON DUPLICATE KEY UPDATE units = $units");
+        $units = max(0, (int)$units);
+        $stmt->bind_param("isii", $userId, $type, $units, $units);
+        $stmt->execute();
     }
     echo json_encode(['success' => true]);
 } else {

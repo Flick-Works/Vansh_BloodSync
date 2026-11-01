@@ -35,6 +35,15 @@ if ($currentUser['role'] === 'user') $backUrl = 'user.php';
 elseif ($currentUser['role'] === 'hospital') $backUrl = 'hospital.php';
 elseif ($currentUser['role'] === 'bank') $backUrl = 'bank.php';
 
+// Strict Authorization Guard: Only the requester or assigned blood bank can view location and contact details
+$isAuthorized = (
+    (int)$currentUser['id'] === (int)$req['user_id'] || 
+    (int)$currentUser['id'] === (int)$req['center_id']
+);
+if (!$isAuthorized) {
+    die("Access denied: You are not authorized to view this request's emergency details.");
+}
+
 $hasCoordinates = ($req['latitude'] !== null && $req['longitude'] !== null && is_numeric($req['latitude']) && is_numeric($req['longitude']));
 $lat = $hasCoordinates ? (float)$req['latitude'] : null;
 $lng = $hasCoordinates ? (float)$req['longitude'] : null;

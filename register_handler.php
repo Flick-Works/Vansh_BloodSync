@@ -40,11 +40,22 @@ if ($check->num_rows > 0) {
 
 // Hash password and insert
 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+$dbDateOfBirth = !empty($dateOfBirth) ? $dateOfBirth : null;
 $insStmt = $db->prepare("INSERT INTO users (name, email, password, phone, date_of_birth, age, role, city, address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-$insStmt->bind_param("sssssisss", $name, $email, $hashedPassword, $phone, $dateOfBirth, $age, $role, $city, $address);
+$insStmt->bind_param("sssssisss", $name, $email, $hashedPassword, $phone, $dbDateOfBirth, $age, $role, $city, $address);
 $insStmt->execute();
 
 $userId = $db->insert_id;
+
+// Initialize inventory with 0 units for all blood groups if newly registered role is a blood bank
+if ($role === 'bank' && $userId > 0) {
+    $bloodGroups = ['O+', 'A+', 'B+', 'AB+', 'O-', 'A-', 'B-', 'AB-'];
+    $invInitStmt = $db->prepare("INSERT IGNORE INTO inventory (center_id, blood_type, units) VALUES (?, ?, 0)");
+    foreach ($bloodGroups as $bg) {
+        $invInitStmt->bind_param("is", $userId, $bg);
+        $invInitStmt->execute();
+    }
+}
 
 // Auto-login after registration
 $_SESSION['user_id'] = $userId;

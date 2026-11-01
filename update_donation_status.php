@@ -18,8 +18,11 @@ if ($donation_id === 0 || $action !== 'confirm') {
 }
 
 // Ensure the donation belongs to this bank and is pending
-$center_id = $_SESSION['user_id'];
-$res = $db->query("SELECT * FROM donations WHERE id = $donation_id AND center_id = $center_id AND status = 'pending'");
+$center_id = (int)$_SESSION['user_id'];
+$chkStmt = $db->prepare("SELECT id, units, blood_type FROM donations WHERE id = ? AND center_id = ? AND status = 'pending'");
+$chkStmt->bind_param("ii", $donation_id, $center_id);
+$chkStmt->execute();
+$res = $chkStmt->get_result();
 
 if ($res->num_rows === 0) {
     echo json_encode(['success' => false, 'error' => 'Donation not found or already processed']);
@@ -27,13 +30,20 @@ if ($res->num_rows === 0) {
 }
 
 $donation = $res->fetch_assoc();
-$units = $donation['units'];
-$blood_type = $db->real_escape_string($donation['blood_type']);
+$units = (int)$donation['units'];
+$blood_type = $donation['blood_type'];
 
 $db->begin_transaction();
 try {
-    $db->query("UPDATE donations SET status = 'completed' WHERE id = $donation_id");
-    $db->query("UPDATE inventory SET units = units + $units WHERE blood_type = '$blood_type' AND center_id = $center_id");
+    $updDonation = $db->prepare("UPDATE donations SET status = 'completed' WHERE id = ?");
+    $updDonation->bind_param("i", $donation_id);
+    $updDonation->execute();
+
+    // Use ON DUPLICATE KEY UPDATE to handle both cases: existing row or newly initialized row
+    $updInventory = $db->prepare("INSERT INTO inventory (center_id, blood_type, units) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE units = units + ?");
+    $updInventory->bind_param("isii", $center_id, $blood_type, $units, $units);
+    $updInventory->execute();
+
     $db->commit();
     echo json_encode(['success' => true]);
 } catch (Exception $e) {

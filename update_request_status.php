@@ -1,7 +1,7 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 require_once 'session_check.php';
-requireLogin(['bank', 'hospital']);
+requireLogin(['bank', 'hospital', 'user']);
 require_once 'db.php';
 
 $userId = (int)$_SESSION['user_id'];
@@ -198,9 +198,9 @@ if ($status === 'completed') {
     }
 
 } elseif ($status === 'received') {
-    // Only hospitals can acknowledge receipt of their approved requests
-    if ($userRole !== 'hospital') {
-        echo json_encode(['status' => 'error', 'message' => "Error: Unauthorized action. Only hospitals can mark supply as received."]);
+    // Both hospitals and individual users can acknowledge receipt of their approved requests
+    if (!in_array($userRole, ['hospital', 'user'])) {
+        echo json_encode(['status' => 'error', 'message' => "Error: Unauthorized action. Only the requester can mark supply as received."]);
         exit;
     }
 
@@ -210,7 +210,7 @@ if ($status === 'completed') {
     $res = $chkStmt->get_result();
 
     if ($res->num_rows === 0) {
-        echo json_encode(['status' => 'error', 'message' => "Error: Request record not found for your hospital."]);
+        echo json_encode(['status' => 'error', 'message' => "Error: Request record not found for your account."]);
         exit;
     }
 

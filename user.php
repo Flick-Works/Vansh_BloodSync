@@ -817,6 +817,7 @@ sort($cities);
                         : '';
                     
                     let notifBtn = isComp ? `<button type="button" class="btn btn-outline btn-sm" style="width:auto; padding:3px 8px; font-size:11px; margin-left:6px; background:white;" onclick="openUserNotifDetails(${req.id})">SMS Notice</button>` : '';
+                    let markReceivedBtn = isComp ? `<button type="button" class="btn btn-success btn-sm" style="width:auto; padding:3px 8px; font-size:11px; margin-left:6px;" onclick="confirmUserReceipt(${req.id})">✓ Received</button>` : '';
 
                     let centerInfo = '';
                     if (isComp && req.center_name) {
@@ -841,6 +842,7 @@ sort($cities);
                                 <span class="badge ${badgeClass}">${statusLabel}</span>
                                 ${locBadge}
                                 ${notifBtn}
+                                ${markReceivedBtn}
                             </div>
                         </div>
                     `;
@@ -851,6 +853,27 @@ sort($cities);
                 console.error('Unable to load requests:', error);
                 document.getElementById('my-requests').innerHTML = '<div class="content-state is-error" role="status"><span class="content-state-icon">!</span><strong>Requests are temporarily unavailable</strong><p>We will try again shortly.</p></div>';
                 document.getElementById('my-requests').setAttribute('aria-busy', 'false');
+            });
+        }
+
+        function confirmUserReceipt(id) {
+            if (!confirm("Confirm that you have collected/received these blood units?")) return;
+            fetch('update_request_status.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${id}&status=received`
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.status === 'success') {
+                    loadMyData();
+                } else {
+                    alert(res.message || 'Error acknowledging receipt.');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                loadMyData();
             });
         }
 

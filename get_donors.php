@@ -1,10 +1,15 @@
 <?php
 header('Content-Type: application/json');
 require_once 'session_check.php';
-$userId = $_SESSION['user_id'];
+requireLogin(['bank']);
+$userId = (int)$_SESSION['user_id'];
 require_once 'db.php';
 
-$result = $db->query("SELECT id, name, phone, blood_type, units, status, DATE_FORMAT(created_at, '%b %d %H:%i') as created_at FROM donations WHERE center_id = $userId ORDER BY created_at DESC");
+$stmt = $db->prepare("SELECT id, name, phone, blood_type, units, status, DATE_FORMAT(created_at, '%b %d %H:%i') as created_at FROM donations WHERE center_id = ? ORDER BY created_at DESC");
+$stmt->bind_param("i", $userId);
+$stmt->execute();
+$result = $stmt->get_result();
+
 $donors = [];
 while ($row = $result->fetch_assoc()) {
     $donors[] = $row;
