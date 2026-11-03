@@ -557,6 +557,18 @@ sort($cities);
         </div>
     </div>
 
+    <div id="actionConfirmModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" onclick="closeActionConfirm(event)">
+        <div class="logout-dialog" onclick="event.stopPropagation()">
+            <div class="logout-icon" style="background:rgba(22,163,74,0.12); color:#16a34a;">✓</div>
+            <h2 id="actionConfirmTitle">Confirm Action</h2>
+            <p id="actionConfirmMessage">Confirm that you have collected/received these blood units?</p>
+            <div class="logout-actions">
+                <button type="button" class="logout-cancel" onclick="closeActionConfirm()">Cancel</button>
+                <button type="button" class="logout-confirm" style="background:#16a34a; box-shadow:0 6px 14px rgba(22,163,74,0.25);" onclick="runConfirmedAction()">✓ Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Receiver SMS & Email Details Modal -->
     <div id="userNotifModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:1001; align-items:center; justify-content:center;">
         <div class="card animate-in" style="width: 540px; max-width: 92%; background: var(--bg); margin:auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
@@ -618,8 +630,26 @@ sort($cities);
             window.location.href = 'logout.php';
         }
 
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') closeLogoutModal();
+                let pendingAction = null;
+        function openActionConfirm(message, action) {
+            pendingAction = action;
+            document.getElementById('actionConfirmMessage').textContent = message;
+            document.getElementById('actionConfirmModal').classList.add('is-open');
+            document.querySelector('#actionConfirmModal .logout-cancel').focus();
+        }
+        function closeActionConfirm(event) {
+            if (event && event.target !== event.currentTarget) return;
+            pendingAction = null;
+            document.getElementById('actionConfirmModal').classList.remove('is-open');
+        }
+        function runConfirmedAction() {
+            const action = pendingAction;
+            closeActionConfirm();
+            if (action) action();
+        }
+
+document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') { closeLogoutModal(); closeActionConfirm(); }
         });
 
         // Dismiss banner permanently function
@@ -900,8 +930,8 @@ sort($cities);
         }
 
         function confirmUserReceipt(id) {
-            if (!confirm("Confirm that you have collected/received these blood units?")) return;
-            fetch('update_request_status.php', {
+            openActionConfirm("Confirm that you have collected/received these blood units from the designated blood bank?", function() {
+                fetch('update_request_status.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: `id=${id}&status=received&csrf_token=${encodeURIComponent(CSRF_TOKEN)}`
@@ -917,6 +947,7 @@ sort($cities);
             .catch(err => {
                 console.error(err);
                 loadMyData();
+            });
             });
         }
 
