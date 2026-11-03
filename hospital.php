@@ -21,6 +21,9 @@ if ($res) {
     <title>Hospital Portal — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
     <link rel="stylesheet" href="ruby-glass.css?v=8">
+    <!-- Leaflet OpenStreetMap (100% Free, Zero Watermark, No API Key Required) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </head>
 <body>
     <nav class="navbar" aria-label="Main navigation">
@@ -293,17 +296,10 @@ if ($res) {
             if (document.visibilityState === 'visible') loadHospitalRequests();
         }, 10000);
 
-        // Google Maps Integration for Hospital Portal
+        // Leaflet Integration for Hospital Portal (100% Free, No Watermark)
         let hospMap = null;
         let hospMarker = null;
-        const DEFAULT_HOSP_POS = { lat: 23.0531, lng: 72.5855 }; // Default: Ahmedabad Civil Hospital region
-
-        window.gm_authFailure = function() {
-            console.warn("Google Maps Authentication Failed on Hospital Portal.");
-            showHospLocNotice("⚠️ Google Maps API Key issue. Address can still be entered manually.", "#fef2f2", "#991b1b");
-            const loader = document.getElementById('hospMapLoader');
-            if (loader) loader.innerHTML = '<div style="padding:15px; color:#64748b;">Map preview unavailable.</div>';
-        };
+        const DEFAULT_HOSP_POS = [23.0531, 72.5855]; // Default: Ahmedabad Civil Hospital region
 
         function showHospLocNotice(msg, bg, color) {
             const notice = document.getElementById('hospLocNotice');
@@ -327,86 +323,115 @@ if ($res) {
 
         function initHospMap() {
             try {
-                if (!window.google || !window.google.maps) {
-                    throw new Error("Google Maps JS library not loaded");
-                }
+                const loader = document.getElementById('hospMapLoader');
+                if (loader) loader.style.display = 'none';
 
-                const mapDiv = document.getElementById('hospMapContainer');
-                hospMap = new google.maps.Map(mapDiv, {
+                hospMap = L.map('hospMapContainer', {
                     center: DEFAULT_HOSP_POS,
                     zoom: 13,
-                    mapTypeControl: false,
-                    streetViewControl: false,
-                    fullscreenControl: false
+                    zoomControl: true
                 });
 
-                hospMarker = new google.maps.Marker({
-                    position: DEFAULT_HOSP_POS,
-                    map: hospMap,
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(hospMap);
+
+                setTimeout(() => { if (hospMap) hospMap.invalidateSize(); }, 250);
+
+                const hospIcon = L.divIcon({
+                    className: 'custom-hosp-marker',
+                    html: '<div style="background:#2563eb; color:white; border-radius:50%; width:34px; height:34px; display:grid; place-items:center; font-size:16px; box-shadow:0 0 14px rgba(37,99,235,0.7); border:2px solid white; cursor:pointer;">🏥</div>',
+                    iconSize: [34, 34],
+                    iconAnchor: [17, 17]
+                });
+
+                hospMarker = L.marker(DEFAULT_HOSP_POS, {
+                    icon: hospIcon,
                     draggable: true,
-                    title: "Hospital Delivery Spot",
-                    animation: google.maps.Animation.DROP
-                });
+                    title: "Hospital Delivery Spot"
+                }).addTo(hospMap);
 
-                setHospLocationFields(DEFAULT_HOSP_POS.lat, DEFAULT_HOSP_POS.lng, "Hospital Default Pin (Drag or search)");
+                setHospLocationFields(DEFAULT_HOSP_POS[0], DEFAULT_HOSP_POS[1], "Hospital Delivery Pin (Drag or search)");
 
                 // Marker Drag Event
-                hospMarker.addListener('dragend', function(e) {
-                    const pos = e.latLng;
-                    reverseGeocodeHosp(pos.lat(), pos.lng());
+                hospMarker.on('dragend', function(e) {
+                    const pos = e.target.getLatLng();
+                    reverseGeocodeHosp(pos.lat, pos.lng);
                 });
 
                 // Map Click Event
-                hospMap.addListener('click', function(e) {
-                    const pos = e.latLng;
-                    hospMarker.setPosition(pos);
+                hospMap.on('click', function(e) {
+                    const pos = e.latlng;
+                    hospMarker.setLatLng(pos);
                     hospMap.panTo(pos);
-                    reverseGeocodeHosp(pos.lat(), pos.lng());
+                    reverseGeocodeHosp(pos.lat, pos.lng);
                 });
 
-                // Places Autocomplete
+                // Address Search via OpenStreetMap Nominatim
                 const searchInput = document.getElementById('hosp_loc_search');
-                if (window.google.maps.places) {
-                    const autocomplete = new google.maps.places.Autocomplete(searchInput);
-                    autocomplete.bindTo('bounds', hospMap);
-                    autocomplete.addListener('place_changed', function() {
-                        const place = autocomplete.getPlace();
-                        if (!place.geometry || !place.geometry.location) {
-                            showHospLocNotice("No location details found for this place.", "#fff7ed", "#c2410c");
-                            return;
-                        }
+                if (searchInput) {
+                    let searchTimer = null;
+                    const searchLoc = function() {
+                        const query = searchInput.value.trim();
+                        if (!query) return;
 
-                        if (place.geometry.viewport) {
-                            hospMap.fitBounds(place.geometry.viewport);
-                        } else {
-                            hospMap.setCenter(place.geometry.location);
-                            hospMap.setZoom(15);
-                        }
+                        showHospLocNotice("🔍 Searching address...", "#eff6ff", "#1d4ed8");
+                        fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&q=${encodeURIComponent(query)}`)
+                            .then(r => r.json())
+                            .then(data => {
+                                if (data && data.length > 0) {
+                                    const best = data[0];
+                                    const pLat = parseFloat(best.lat);
+                                    const pLng = parseFloat(best.lon);
+                                    hospMarker.setLatLng([pLat, pLng]);
+                                    hospMap.setView([pLat, pLng], 15);
+                                    setHospLocationFields(pLat, pLng, best.display_name);
+                                    showHospLocNotice("📍 Selected: " + best.display_name.split(',')[0], "#f0fdf4", "#15803d");
+                                } else {
+                                    showHospLocNotice("⚠️ No matching location found. Please click directly on the map to pin.", "#fff7ed", "#c2410c");
+                                }
+                            })
+                            .catch(err => {
+                                console.warn("Search error:", err);
+                            });
+                    };
 
-                        hospMarker.setPosition(place.geometry.location);
-                        setHospLocationFields(place.geometry.location.lat(), place.geometry.location.lng(), place.formatted_address || place.name);
-                        showHospLocNotice("📍 Hospital location selected: " + (place.name || place.formatted_address), "#f0fdf4", "#15803d");
+                    searchInput.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            searchLoc();
+                        }
+                    });
+
+                    searchInput.addEventListener('input', function() {
+                        clearTimeout(searchTimer);
+                        if (searchInput.value.trim().length >= 3) {
+                            searchTimer = setTimeout(searchLoc, 800);
+                        }
                     });
                 }
 
             } catch (e) {
                 console.error("initHospMap error:", e);
                 const loader = document.getElementById('hospMapLoader');
-                if (loader) loader.innerHTML = '<div style="padding:15px; color:#64748b;">Google Maps preview unavailable.</div>';
+                if (loader) loader.innerHTML = '<div style="padding:15px; color:#64748b;">Map preview unavailable.</div>';
             }
         }
 
         function reverseGeocodeHosp(lat, lng) {
             setHospLocationFields(lat, lng, `Pinned: ${lat.toFixed(5)}, ${lng.toFixed(5)}`);
-            if (window.google && window.google.maps && window.google.maps.Geocoder) {
-                const geocoder = new google.maps.Geocoder();
-                geocoder.geocode({ location: { lat, lng } }, (results, status) => {
-                    if (status === 'OK' && results[0]) {
-                        setHospLocationFields(lat, lng, results[0].formatted_address);
-                        showHospLocNotice("📍 Pinned: " + results[0].formatted_address, "#f0fdf4", "#15803d");
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data && data.display_name) {
+                        setHospLocationFields(lat, lng, data.display_name);
+                        showHospLocNotice("📍 Pinned: " + data.display_name, "#f0fdf4", "#15803d");
                     }
+                })
+                .catch(err => {
+                    console.warn("Reverse geocode fallback:", err);
                 });
-            }
         }
 
         function getHospCurrentLocation() {
@@ -423,17 +448,13 @@ if ($res) {
                 function(position) {
                     btn.innerText = "🎯 Use Current Location";
                     btn.disabled = false;
-                    const pos = {
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    };
-
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
                     if (hospMap && hospMarker) {
-                        hospMap.setCenter(pos);
-                        hospMap.setZoom(16);
-                        hospMarker.setPosition(pos);
+                        hospMarker.setLatLng([lat, lng]);
+                        hospMap.setView([lat, lng], 15);
                     }
-                    reverseGeocodeHosp(pos.lat, pos.lng);
+                    reverseGeocodeHosp(lat, lng);
                     showHospLocNotice("✅ Detected device location.", "#f0fdf4", "#15803d");
                 },
                 function(err) {
@@ -449,13 +470,13 @@ if ($res) {
             );
         }
 
-        // Safety fallback timer
-        setTimeout(() => {
-            const loader = document.getElementById('hospMapLoader');
-            if (loader && (!window.google || !window.google.maps)) {
-                loader.innerHTML = '<div style="padding:15px; color:#64748b;">Google Maps not loaded. Form can still be submitted directly.</div>';
-            }
-        }, 3500);
+        // Initialize Leaflet map immediately
+        document.addEventListener('DOMContentLoaded', function() {
+            initHospMap();
+        });
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            initHospMap();
+        }
     </script>
     <script src="mobile-nav.js?v=1" defer></script>
 </body>

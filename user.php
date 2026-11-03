@@ -34,6 +34,9 @@ sort($cities);
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <!-- Leaflet OpenStreetMap (100% Free, Zero Watermark, No API Key Required) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <style>
         /* Basic Select2 styling to match theme */
         .select2-container .select2-selection--single {
@@ -1048,45 +1051,78 @@ sort($cities);
 
         function initUserMap() {
             try {
-                if (!window.google || !window.google.maps) {
-                    throw new Error("Google Maps JS library not loaded");
-                }
-
                 const mapDiv = document.getElementById('userMapContainer');
-                userMap = new google.maps.Map(mapDiv, {
-                    center: GUJARAT_CENTER,
+                const loader = document.getElementById('userMapLoader');
+                if (loader) loader.style.display = 'none';
+
+                userMap = L.map('userMapContainer', {
+                    center: [GUJARAT_CENTER.lat, GUJARAT_CENTER.lng],
                     zoom: 7,
-                    mapTypeControl: false,
-                    streetViewControl: false,
-                    fullscreenControl: false
+                    zoomControl: true
                 });
 
-                // NOTE: DO NOT pre-fill or set fake default coordinates!
-                // Inputs #req_lat and #req_lng remain empty until user interacts.
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(userMap);
+
+                setTimeout(() => { if (userMap) userMap.invalidateSize(); }, 300);
 
                 // Map Click Event: Pinpoint emergency spot
-                userMap.addListener('click', function(e) {
-                    const pos = e.latLng;
-                    applyRealLocation(pos.lat(), pos.lng(), "Map Pinned Spot");
+                userMap.on('click', function(e) {
+                    applyRealLocation(e.latlng.lat, e.latlng.lng, "Map Pinned Spot");
                 });
 
+                // Address Search via OpenStreetMap Nominatim
                 const searchInput = document.getElementById('user_loc_search');
-                if (window.google.maps.places) {
-                    const autocomplete = new google.maps.places.Autocomplete(searchInput);
-                    autocomplete.bindTo('bounds', userMap);
-                    autocomplete.addListener('place_changed', function() {
-                        const place = autocomplete.getPlace();
-                        if (!place.geometry || !place.geometry.location) return;
-                        const pLat = place.geometry.location.lat();
-                        const pLng = place.geometry.location.lng();
-                        applyRealLocation(pLat, pLng, place.formatted_address || place.name);
+                if (searchInput) {
+                    let searchTimer = null;
+                    const runSearch = function() {
+                        const query = searchInput.value.trim();
+                        if (!query) return;
+
+                        showUserLocNotice("🔍 Searching location...", "#eff6ff", "#1d4ed8");
+                        fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&q=${encodeURIComponent(query)}`)
+                            .then(r => r.json())
+                            .then(data => {
+                                if (data && data.length > 0) {
+                                    const best = data[0];
+                                    const pLat = parseFloat(best.lat);
+                                    const pLng = parseFloat(best.lon);
+                                    applyRealLocation(pLat, pLng, best.display_name);
+                                    showUserLocNotice(`📍 Selected: <strong>${escapeHtml(best.display_name.split(',')[0])}</strong>`, "#f0fdf4", "#15803d");
+                                } else {
+                                    showUserLocNotice("⚠️ Location not found. You can click directly on the map to place the pin.", "#fff7ed", "#c2410c");
+                                }
+                            })
+                            .catch(err => {
+                                console.warn("Search error:", err);
+                                showUserLocNotice("⚠️ Search temporarily unavailable. Please click your spot on the map.", "#fff7ed", "#c2410c");
+                            });
+                    };
+
+                    searchInput.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            runSearch();
+                        }
+                    });
+
+                    searchInput.addEventListener('input', function() {
+                        clearTimeout(searchTimer);
+                        if (searchInput.value.trim().length >= 3) {
+                            searchTimer = setTimeout(runSearch, 900);
+                        }
                     });
                 }
 
             } catch (e) {
                 console.error("initUserMap error:", e);
                 const loader = document.getElementById('userMapLoader');
-                if (loader) loader.innerHTML = '<div style="padding:15px; color:#64748b;">Google Maps preview unavailable. Requests can still be submitted normally.</div>';
+                if (loader) {
+                    loader.style.display = 'block';
+                    loader.innerHTML = '<div style="padding:15px; color:#64748b;">Map preview unavailable. Requests can still be submitted normally.</div>';
+                }
             }
         }
 
@@ -1094,26 +1130,29 @@ sort($cities);
             setLocationFields(lat, lng, sourceLabel);
 
             if (userMap) {
+                const emergencyIcon = L.divIcon({
+                    className: 'leaflet-emergency-marker',
+                    html: '<div style="background:#dc2626; color:white; border-radius:50%; width:34px; height:34px; display:grid; place-items:center; font-size:16px; box-shadow:0 0 16px rgba(220,38,38,0.7); border:2px solid white; cursor:pointer;">🩸</div>',
+                    iconSize: [34, 34],
+                    iconAnchor: [17, 17]
+                });
+
                 if (!userMarker) {
-                    userMarker = new google.maps.Marker({
-                        position: { lat, lng },
-                        map: userMap,
+                    userMarker = L.marker([lat, lng], {
+                        icon: emergencyIcon,
                         draggable: true,
-                        title: "Your Emergency Location (Drag to adjust)",
-                        animation: google.maps.Animation.DROP
-                    });
-                    userMarker.addListener('dragend', function(e) {
-                        const pos = e.latLng;
-                        applyRealLocation(pos.lat(), pos.lng(), "Adjusted Spot");
+                        title: "Your Emergency Location (Drag to adjust)"
+                    }).addTo(userMap);
+
+                    userMarker.on('dragend', function(e) {
+                        const pos = e.target.getLatLng();
+                        applyRealLocation(pos.lat, pos.lng, "Adjusted Spot");
                     });
                 } else {
-                    userMarker.setPosition({ lat, lng });
+                    userMarker.setLatLng([lat, lng]);
                 }
 
-                userMap.panTo({ lat, lng });
-                if (userMap.getZoom() < 13) {
-                    userMap.setZoom(14);
-                }
+                userMap.setView([lat, lng], Math.max(userMap.getZoom(), 14));
             }
 
             // Reverse geocode to get actual street address and detect city
@@ -1124,22 +1163,28 @@ sort($cities);
         }
 
         function reverseGeocode(lat, lng) {
-            if (window.google && window.google.maps && window.google.maps.Geocoder) {
-                const geocoder = new google.maps.Geocoder();
-                geocoder.geocode({ location: { lat, lng } }, (results, status) => {
-                    if (status === 'OK' && results && results[0]) {
-                        setLocationFields(lat, lng, results[0].formatted_address);
-                        results[0].address_components.forEach(comp => {
-                            let compName = comp.long_name.toLowerCase();
-                            $('#req_city option').each(function() {
-                                if ($(this).val() && compName.includes($(this).val().toLowerCase())) {
-                                    $('#req_city').val($(this).val()).trigger('change');
-                                }
-                            });
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data && data.display_name) {
+                        setLocationFields(lat, lng, data.display_name);
+
+                        // Match city in dropdown
+                        const address = data.address || {};
+                        const detectedCity = (address.city || address.town || address.county || address.state_district || '').toLowerCase();
+                        
+                        $('#req_city option').each(function() {
+                            const optionVal = $(this).val().toLowerCase();
+                            if (optionVal && detectedCity.includes(optionVal)) {
+                                $('#req_city').val($(this).val()).trigger('change');
+                            }
                         });
                     }
+                })
+                .catch(err => {
+                    console.warn("Reverse geocode fallback to coordinates:", err);
                 });
-            }
+        }
         }
 
         function getUserCurrentLocation() {
@@ -1196,22 +1241,29 @@ sort($cities);
                     }
 
                     // Clear old blood bank markers
-                    bankMarkers.forEach(m => m.setMap(null));
+                    if (userMap) {
+                        bankMarkers.forEach(m => userMap.removeLayer(m));
+                    }
                     bankMarkers = [];
 
                     let listHtml = '';
                     let count = data.centers.length;
                     document.getElementById('nearbyCountBadge').innerText = `${count} Centers Found`;
 
+                    const bankIcon = L.divIcon({
+                        className: 'leaflet-bank-marker',
+                        html: '<div style="background:#2563eb; color:white; border-radius:50%; width:28px; height:28px; display:grid; place-items:center; font-size:13px; box-shadow:0 0 12px rgba(37,99,235,0.7); border:2px solid white; cursor:pointer;">🏥</div>',
+                        iconSize: [28, 28],
+                        iconAnchor: [14, 14]
+                    });
+
                     data.centers.forEach(c => {
                         // Place marker on map
-                        if (userMap && window.google && window.google.maps) {
-                            const bMarker = new google.maps.Marker({
-                                position: { lat: c.latitude, lng: c.longitude },
-                                map: userMap,
-                                title: `${c.name} (${c.distance_km} km away)`,
-                                icon: { url: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png' }
-                            });
+                        if (userMap && c.latitude && c.longitude) {
+                            const bMarker = L.marker([c.latitude, c.longitude], {
+                                icon: bankIcon,
+                                title: `${c.name} (${c.distance_km} km away)`
+                            }).addTo(userMap);
 
                             const infoContent = `
                                 <div style="font-size:12px; line-height:1.4; color:#0f172a; max-width:240px; padding:4px;">
@@ -1224,12 +1276,7 @@ sort($cities);
                                 </div>
                             `;
 
-                            bMarker.addListener('click', function() {
-                                if (activeInfoWindow) activeInfoWindow.close();
-                                activeInfoWindow = new google.maps.InfoWindow({ content: infoContent });
-                                activeInfoWindow.open(userMap, bMarker);
-                            });
-
+                            bMarker.bindPopup(infoContent);
                             bankMarkers.push(bMarker);
                         }
 
@@ -1291,8 +1338,15 @@ sort($cities);
 
         fetchMyRequests();
 
+        // Initialize free Leaflet OpenStreetMap immediately
+        document.addEventListener('DOMContentLoaded', function() {
+            initUserMap();
+        });
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            initUserMap();
+        }
+
     </script>
-    <?php echo renderGoogleMapsScript('initUserMap'); ?>
     <script src="mobile-nav.js?v=1" defer></script>
 </body>
 </html>
