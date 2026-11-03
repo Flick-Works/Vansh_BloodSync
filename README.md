@@ -1,21 +1,25 @@
 <p align="center">
-  <img src="banner.png" alt="BloodSync Banner" width="100%" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(230, 57, 70, 0.2);" />
+  <img src="assets/header-hero.svg" alt="BloodSync Hero Banner" width="100%" />
+</p>
+
+<p align="center">
+  <img src="assets/ecg-divider.svg" alt="Heartbeat Lifeline" width="100%" />
 </p>
 
 <div align="center">
 
 # 🩸 BloodSync
-### *Intelligent Real-Time Blood Bank & Emergency Dispatch Network*
+### *Intelligent Real-Time Blood Bank Operations & Emergency Dispatch Network*
 
 > **"Every drop of blood is a whisper of life. BloodSync bridges the golden seconds between emergency and survival through real-time intelligence."**
 
 <p align="center">
-  <a href="#-key-features"><img src="https://img.shields.io/badge/Status-Production%20Ready-06D6A0?style=for-the-badge&logo=shield" alt="Status" /></a>
+  <a href="#-key-features"><img src="https://img.shields.io/badge/Status-Production%20Ready-00EB96?style=for-the-badge&logo=shield&logoColor=white" alt="Status" /></a>
   <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-8.x%20%7C%207.4-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP Version" /></a>
   <a href="https://www.mysql.com/"><img src="https://img.shields.io/badge/MySQL-8.0%20%7C%205.7-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" /></a>
   <a href="https://httpd.apache.org/"><img src="https://img.shields.io/badge/Server-Apache%20%2F%20XAMPP-D22128?style=for-the-badge&logo=apache&logoColor=white" alt="Apache" /></a>
   <a href="#-license"><img src="https://img.shields.io/badge/License-MIT%20(Vansh)-FF0055?style=for-the-badge&logo=open-source-initiative&logoColor=white" alt="License" /></a>
-  <a href="#-author"><img src="https://img.shields.io/badge/Maintained%20by-Vansh-4361EE?style=for-the-badge&logo=github&logoColor=white" alt="Maintained by Vansh" /></a>
+  <a href="#-author"><img src="https://img.shields.io/badge/Crafted%20by-Vansh-4361EE?style=for-the-badge&logo=github&logoColor=white" alt="Crafted by Vansh" /></a>
 </p>
 
 <p align="center">
@@ -183,6 +187,10 @@ flowchart TD
 
 ## 👥 Portals & User Experience
 
+<p align="center">
+  <img src="assets/portal-architecture.svg" alt="BloodSync Portals Ecosystem" width="100%" />
+</p>
+
 <details open>
 <summary><b>🔍 1. Public Explorer & Center Directory (<code>index.html</code>, <code>centers.php</code>)</b></summary>
 <br>
@@ -324,6 +332,11 @@ erDiagram
 
 ```text
 BloodSync/
+├── assets/                       # Custom SVG vector graphics, diagrams & badges
+│   ├── header-hero.svg           # High-DPI dark vector hero banner
+│   ├── ecg-divider.svg           # Heartbeat pulse section divider
+│   ├── portal-architecture.svg   # 3-tier user ecosystem infographic
+│   └── footer-card.svg           # Project lead author card (Vansh)
 ├── .htaccess                     # Apache security hardening, sensitive file blocking & security headers
 ├── .env                          # Local environment variables (DB, API keys, SMTP credentials)
 ├── .env.example                  # Template configuration environment file
@@ -389,7 +402,7 @@ BloodSync/
 ```bash
 # 1. Clone the repository into your XAMPP web directory
 cd c:\xampp\htdocs
-git clone https://github.com/your-username/BloodSync.git
+git clone https://github.com/Flick-Works/Vansh_BloodSync.git
 cd BloodSync
 ```
 
@@ -543,17 +556,9 @@ See [LICENSE](LICENSE) for the complete legal text.
 
 <div id="-author" align="center">
 
-## 💖 Made with Passion
-
 <p align="center">
-  <img src="https://img.shields.io/badge/Crafted%20with-❤️%20and%20Code-FF0055?style=for-the-badge" alt="Crafted with Love" />
-  <img src="https://img.shields.io/badge/Created%20by-Vansh-4361EE?style=for-the-badge&logo=github&logoColor=white" alt="Vansh" />
-  <img src="https://img.shields.io/badge/Mission-Save%20Lives-06D6A0?style=for-the-badge" alt="Mission" />
+  <img src="assets/footer-card.svg" alt="Crafted with Passion by Vansh" width="100%" />
 </p>
-
-### *"Empowering every heartbeat with real-time intelligence — because when seconds count, technology saves lives."*
-
-**Made by Vansh**
 
 <p align="center">
   <a href="#-bloodsync">

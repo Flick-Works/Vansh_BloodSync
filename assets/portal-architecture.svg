@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 340" width="100%" height="100%">
+  <defs>
+    <!-- Card Gradients -->
+    <linearGradient id="card-bg-1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1A1522" />
+      <stop offset="100%" stop-color="#0E0F16" />
+    </linearGradient>
+    <linearGradient id="card-bg-2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121D28" />
+      <stop offset="100%" stop-color="#0A111A" />
+    </linearGradient>
+    <linearGradient id="card-bg-3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#24131B" />
+      <stop offset="100%" stop-color="#120A10" />
+    </linearGradient>
+
+    <!-- Header Gradients -->
+    <linearGradient id="grad-rose" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF2A55" />
+      <stop offset="100%" stop-color="#FF6B81" />
+    </linearGradient>
+    <linearGradient id="grad-blue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <linearGradient id="grad-crimson" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#DC2626" />
+      <stop offset="100%" stop-color="#F87171" />
+    </linearGradient>
+
+    <!-- Filter Shadows -->
+    <filter id="shadow-card" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.5" />
+    </filter>
+  </defs>
+
+  <style>
+    .card-title { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 18px; font-weight: 800; }
+    .card-subtitle { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+    .bullet-text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12.5px; fill: #CBD5E1; font-weight: 400; }
+    .badge-text { font-family: 'SF Mono', Consolas, monospace; font-size: 11px; font-weight: 700; }
+  </style>
+
+  <!-- Card 1: Donor & Patient Hub -->
+  <g transform="translate(30, 20)">
+    <rect width="320" height="300" rx="16" fill="url(#card-bg-1)" stroke="#382947" stroke-width="1.2" filter="url(#shadow-card)" />
+    
+    <!-- Top Indicator -->
+    <rect x="0" y="0" width="320" height="5" rx="2" fill="url(#grad-rose)" />
+
+    <!-- Icon & Titles -->
+    <circle cx="48" cy="48" r="22" fill="#FF2A55" fill-opacity="0.15" />
+    <text x="38" y="55" font-size="20">❤️</text>
+    
+    <text x="82" y="42" fill="#FF6B81" class="card-subtitle">TIER 1 • CITIZEN ACCESS</text>
+    <text x="82" y="63" fill="#FFFFFF" class="card-title">Donor &amp; Recipient</text>
+
+    <!-- Badges -->
+    <rect x="24" y="90" width="85" height="24" rx="12" fill="#241B33" stroke="#4C3366" stroke-width="0.8" />
+    <text x="36" y="106" fill="#D8B4FE" class="badge-text">user.php</text>
+
+    <!-- Feature Bullets -->
+    <g transform="translate(24, 135)">
+      <circle cx="6" cy="6" r="3" fill="#FF2A55" />
+      <text x="18" y="10" class="bullet-text">Instant Blood Pledge submission</text>
+
+      <circle cx="6" cy="36" r="3" fill="#FF2A55" />
+      <text x="18" y="40" class="bullet-text">Real-time ABO/Rh compatibility radar</text>
+
+      <circle cx="6" cy="66" r="3" fill="#FF2A55" />
+      <text x="18" y="70" class="bullet-text">Printable A4 Certificate generator</text>
+
+      <circle cx="6" cy="96" r="3" fill="#FF2A55" />
+      <text x="18" y="100" class="bullet-text">Live dispatch notification drawer</text>
+
+      <circle cx="6" cy="126" r="3" fill="#FF2A55" />
+      <text x="18" y="130" class="bullet-text">HTML5 GPS Geolocation tagging</text>
+    </g>
+  </g>
+
+  <!-- Card 2: Hospital Emergency Hub -->
+  <g transform="translate(390, 20)">
+    <rect width="320" height="300" rx="16" fill="url(#card-bg-2)" stroke="#1E3A5F" stroke-width="1.2" filter="url(#shadow-card)" />
+    
+    <!-- Top Indicator -->
+    <rect x="0" y="0" width="320" height="5" rx="2" fill="url(#grad-blue)" />
+
+    <!-- Icon & Titles -->
+    <circle cx="48" cy="48" r="22" fill="#2563EB" fill-opacity="0.15" />
+    <text x="38" y="55" font-size="20">🏥</text>
+    
+    <text x="82" y="42" fill="#38BDF8" class="card-subtitle">TIER 2 • CLINICAL CARE</text>
+    <text x="82" y="63" fill="#FFFFFF" class="card-title">Hospital Portal</text>
+
+    <!-- Badges -->
+    <rect x="24" y="90" width="105" height="24" rx="12" fill="#142842" stroke="#2563EB" stroke-width="0.8" />
+    <text x="34" y="106" fill="#93C5FD" class="badge-text">hospital.php</text>
+
+    <!-- Feature Bullets -->
+    <g transform="translate(24, 135)">
+      <circle cx="6" cy="6" r="3" fill="#38BDF8" />
+      <text x="18" y="10" class="bullet-text">Emergency priority requisition toggle</text>
+
+      <circle cx="6" cy="36" r="3" fill="#38BDF8" />
+      <text x="18" y="40" class="bullet-text">Bulk order dispatch for surgical units</text>
+
+      <circle cx="6" cy="66" r="3" fill="#38BDF8" />
+      <text x="18" y="70" class="bullet-text">Turn-by-turn navigation for drivers</text>
+
+      <circle cx="6" cy="96" r="3" fill="#38BDF8" />
+      <text x="18" y="100" class="bullet-text">Delivery status handshake protocol</text>
+
+      <circle cx="6" cy="126" r="3" fill="#38BDF8" />
+      <text x="18" y="130" class="bullet-text">Multi-center requisition history</text>
+    </g>
+  </g>
+
+  <!-- Card 3: Blood Bank Command Center -->
+  <g transform="translate(750, 20)">
+    <rect width="320" height="300" rx="16" fill="url(#card-bg-3)" stroke="#591C26" stroke-width="1.2" filter="url(#shadow-card)" />
+    
+    <!-- Top Indicator -->
+    <rect x="0" y="0" width="320" height="5" rx="2" fill="url(#grad-crimson)" />
+
+    <!-- Icon & Titles -->
+    <circle cx="48" cy="48" r="22" fill="#DC2626" fill-opacity="0.15" />
+    <text x="38" y="55" font-size="20">🩸</text>
+    
+    <text x="82" y="42" fill="#F87171" class="card-subtitle">TIER 3 • LOGISTICS HQ</text>
+    <text x="82" y="63" fill="#FFFFFF" class="card-title">Blood Bank HQ</text>
+
+    <!-- Badges -->
+    <rect x="24" y="90" width="85" height="24" rx="12" fill="#2E1317" stroke="#DC2626" stroke-width="0.8" />
+    <text x="38" y="106" fill="#FCA5A5" class="badge-text">bank.php</text>
+
+    <!-- Feature Bullets -->
+    <g transform="translate(24, 135)">
+      <circle cx="6" cy="6" r="3" fill="#F87171" />
+      <text x="18" y="10" class="bullet-text">Persistent Web Audio Siren alert</text>
+
+      <circle cx="6" cy="36" r="3" fill="#F87171" />
+      <text x="18" y="40" class="bullet-text">Atomic row locking (FOR UPDATE)</text>
+
+      <circle cx="6" cy="66" r="3" fill="#F87171" />
+      <text x="18" y="70" class="bullet-text">Two-stage donor verification intake</text>
+
+      <circle cx="6" cy="96" r="3" fill="#F87171" />
+      <text x="18" y="100" class="bullet-text">Multi-channel SMTP, SMS &amp; WhatsApp</text>
+
+      <circle cx="6" cy="126" r="3" fill="#F87171" />
+      <text x="18" y="130" class="bullet-text">One-click sanitized CSV data export</text>
+    </g>
+  </g>
+</svg>
