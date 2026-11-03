@@ -6,10 +6,18 @@ $center_name = preg_replace('/[^a-zA-Z0-9]/', '_', $_SESSION['user_name']);
 
 require_once 'db.php';
 
-header('Content-Type: text/csv');
+header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="BloodSync_' . $center_name . '_Report_' . date('Y-m-d') . '.csv"');
 
 $output = fopen('php://output', 'w');
+
+// Sanitize cells that could be interpreted as a spreadsheet formula
+$sanitize = function($val) {
+    if (is_string($val) && strlen($val) > 0 && in_array($val[0], ['=', '+', '-', '@', '|', "\t", "\r"], true)) {
+        return "'" . $val;
+    }
+    return $val;
+};
 
 // Write Inventory
 fputcsv($output, ['--- BLOOD INVENTORY ---']);
@@ -19,7 +27,7 @@ $stmt->bind_param("i", $center_id);
 $stmt->execute();
 $res = $stmt->get_result();
 while ($row = $res->fetch_assoc()) {
-    fputcsv($output, [$row['blood_type'], $row['units']]);
+    fputcsv($output, [$row['blood_type'], (int)$row['units']]);
 }
 
 fputcsv($output, []);
@@ -32,19 +40,18 @@ $stmt->bind_param("i", $center_id);
 $stmt->execute();
 $res = $stmt->get_result();
 while ($row = $res->fetch_assoc()) {
-    // Sanitize cells that could be interpreted as a spreadsheet formula.
-    // Prefix with a tab so Excel treats the value as plain text.
-    $sanitize = function($val) {
-        if (is_string($val) && strlen($val) > 0 && in_array($val[0], ['=', '+', '-', '@', '|', "\t", "\r"], true)) {
-            return "\t" . $val;
-        }
-        return $val;
-    };
-    // Format as formula to force Excel to treat phone/date as plain text
-    $phone_formatted = '="' . $row['phone'] . '"';
-    $date_formatted  = '="' . $row['date']  . '"';
-    fputcsv($output, [$sanitize($row['name']), $phone_formatted, $row['blood_type'], $row['units'], ucfirst($row['status']), $date_formatted]);
+    $phone_text = "\t" . $row['phone']; // Tab prefix preserves leading zeros in Excel without formula evaluation
+    $date_text  = $row['date'];
+    fputcsv($output, [
+        $sanitize($row['name']),
+        $phone_text,
+        $row['blood_type'],
+        (int)$row['units'],
+        ucfirst($row['status']),
+        $date_text
+    ]);
 }
 
 fclose($output);
+exit;
 ?>

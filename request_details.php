@@ -57,6 +57,8 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
     <title>Blood Request #<?php echo $req['id']; ?> Location — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
     <link rel="stylesheet" href="ruby-glass.css?v=8">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         .details-grid {
             display: grid;
@@ -348,6 +350,40 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
             if (loader) loader.innerHTML = '<div style="padding:20px; text-align:center; color:#64748b;">Interactive map preview unavailable.<br><small>Direct navigation link remains fully functional.</small></div>';
         };
 
+        let mapInitialized = false;
+
+        function loadLeafletFallback() {
+            if (mapInitialized) return;
+            try {
+                const loader = document.getElementById('mapLoader');
+                if (loader) loader.style.display = 'none';
+                const mapElement = document.getElementById('requestMap');
+                if (!mapElement) return;
+                mapElement.style.display = 'block';
+
+                const reqPos = [<?php echo $lat; ?>, <?php echo $lng; ?>];
+                const leafletMap = L.map('requestMap').setView(reqPos, 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap'
+                }).addTo(leafletMap);
+
+                const bloodIcon = L.divIcon({
+                    className: 'custom-leaflet-marker',
+                    html: '<div style="background:#dc2626; color:white; border-radius:50%; width:34px; height:34px; display:grid; place-items:center; font-size:16px; box-shadow:0 0 14px rgba(220,38,38,0.7); border:2px solid white;">🩸</div>',
+                    iconSize: [34, 34],
+                    iconAnchor: [17, 17]
+                });
+
+                L.marker(reqPos, { icon: bloodIcon }).addTo(leafletMap)
+                    .bindPopup(`<div style="font-family:sans-serif; padding:4px;"><strong style="color:#dc2626;"><?php echo htmlspecialchars($req['blood_type'], ENT_QUOTES, 'UTF-8'); ?> Blood Needed</strong><br><span><?php echo htmlspecialchars($req['requester_name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo (int)$req['units']; ?> Units</span><br><small style="color:#64748b;"><?php echo htmlspecialchars($req['location_address'] ?: 'Emergency Location', ENT_QUOTES, 'UTF-8'); ?></small></div>`)
+                    .openPopup();
+                mapInitialized = true;
+            } catch(e) {
+                console.warn("Leaflet map initialization:", e);
+            }
+        }
+
         function initRequestMap() {
             try {
                 if (!window.google || !window.google.maps) {
@@ -391,21 +427,20 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
 
                 // Open info window by default
                 infoWindow.open(map, marker);
+                mapInitialized = true;
 
             } catch (err) {
-                console.error("Map initialization error:", err);
-                const banner = document.getElementById('mapErrorBanner');
-                if (banner) banner.style.display = 'block';
+                console.warn("Falling back to OpenStreetMap / Leaflet:", err);
+                loadLeafletFallback();
             }
         }
 
-        // Safety fallback timer if API script hangs or is blocked
+        // Automatic fallback if Google Maps API key is unconfigured or blocked
         setTimeout(() => {
-            const loader = document.getElementById('mapLoader');
-            if (loader && (!window.google || !window.google.maps)) {
-                loader.innerHTML = '<div style="padding:20px; text-align:center; color:#64748b;">Google Maps could not be loaded.<br><small>Click "Get Directions" above to navigate directly.</small></div>';
+            if (!mapInitialized) {
+                loadLeafletFallback();
             }
-        }, 3500);
+        }, 1800);
     </script>
     <?php echo renderGoogleMapsScript('initRequestMap'); ?>
     <?php endif; ?>

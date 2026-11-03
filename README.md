@@ -363,12 +363,15 @@ BloodSync/
 ├── index.html                    # Public landing page with compatibility calculator
 ├── login.html                    # Multi-role authentication interface
 ├── register.html                 # Multi-role registration interface
+├── forgot_password.php           # Password recovery request handler
+├── reset_password.php            # Secure token-based password reset interface
 ├── user.php                      # Donor & recipient dashboard
 ├── hospital.php                  # Hospital operations portal
 ├── bank.php                      # Blood bank central operations console
 ├── centers.php                   # Public interactive center locator directory
 ├── certificate.php               # Printable A4 blood donation certificate generator
-├── request_details.php           # Request GPS location map & turn-by-turn navigation
+├── verify.php                    # Public certificate authentication & QR resolver
+├── request_details.php           # Request GPS location map (Leaflet / Google Maps)
 ├── export_csv.php                # CSV export engine with formula injection prevention
 │
 ├── donate.php                    # Donation pledge handler
@@ -514,7 +517,10 @@ All pre-seeded demo accounts share the default password: **`admin123`**
 | `/get_requests.php` | `GET` | Session | Returns active/historical request queue. |
 | `/export_csv.php` | `GET` | Bank | Generates sanitized CSV report for inventory and donors. |
 | `/certificate.php` | `GET` | User | Generates printable A4 official blood donation certificate. |
-| `/request_details.php` | `GET` | Session | Interactive Google Map & Turn-by-Turn GPS dispatch navigator. |
+| `/verify.php` | `GET` | Public | Authenticates certificate authenticity via ID or QR code. |
+| `/forgot_password.php` | `POST` | Public | Generates time-limited password recovery token. |
+| `/reset_password.php` | `POST` | Public | Validates reset token and sets new Bcrypt hashed password. |
+| `/request_details.php` | `GET` | Session | Interactive Map (Leaflet / Google Maps) & Turn-by-Turn GPS navigator. |
 
 ---
 

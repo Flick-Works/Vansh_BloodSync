@@ -401,6 +401,21 @@ sort($cities);
                             <label class="form-label">Phone Number</label>
                             <input type="text" name="phone" class="form-input" value="<?php echo htmlspecialchars($user['phone']); ?>" required>
                         </div>
+                        <div style="background: rgba(156, 52, 68, 0.05); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px;">
+                            <div style="font-weight: 700; font-size: 0.85rem; color: var(--primary); margin-bottom: 6px; display:flex; align-items:center; gap:6px;">
+                                <span>🩺</span> Donor Health Eligibility Checklist
+                            </div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 8px;">
+                                • Body weight is 45 kg or above<br>
+                                • No tattoo, piercing, or major surgery in past 6 months<br>
+                                • No cold, cough, fever, or active medication today<br>
+                                • At least 90 days gap since last blood donation
+                            </div>
+                            <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; font-weight:600; cursor:pointer;">
+                                <input type="checkbox" name="medical_declaration" required style="accent-color: var(--primary); width:16px; height:16px;">
+                                <span>I declare that I meet all medical eligibility criteria</span>
+                            </label>
+                        </div>
                         <button type="submit" class="btn btn-primary">✅ Submit Donation</button>
                     </form>
                 </div>

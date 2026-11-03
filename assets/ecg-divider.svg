@@ -24,3 +24,4 @@
   <circle cx="550" cy="0" r="3" fill="#00EB96" filter="url(#ecg-glow)" />
   <circle cx="430" cy="2" r="3" fill="#E63946" filter="url(#ecg-glow)" />
 </svg>
+

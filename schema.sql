@@ -106,6 +106,34 @@ CREATE TABLE `notifications` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
+-- Table structure for table `password_resets`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `password_resets` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `email` VARCHAR(100) NOT NULL,
+  `role` VARCHAR(20) NOT NULL,
+  `token` VARCHAR(64) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (`token`),
+  INDEX (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `inventory_logs`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `inventory_logs` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `center_id` INT NOT NULL,
+  `blood_type` VARCHAR(10) NOT NULL,
+  `old_units` INT NOT NULL,
+  `new_units` INT NOT NULL,
+  `action` VARCHAR(50) DEFAULT 'manual_adjustment',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (`center_id`),
+  FOREIGN KEY (`center_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
 -- Seeding: Registered Users, Blood Banks & Hospitals
 -- Password for all accounts: admin123
 -- --------------------------------------------------------

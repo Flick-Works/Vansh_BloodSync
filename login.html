@@ -76,7 +76,10 @@
                         <input type="email" name="email" class="form-input" placeholder="you@example.com" autocomplete="email" aria-label="Email address" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Password</label>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <label class="form-label">Password</label>
+                            <a href="forgot_password.php" id="forgotPasswordLink" style="font-size:0.8rem; color:var(--primary); text-decoration:none; font-weight:600;">Forgot Password?</a>
+                        </div>
                         <div class="password-wrapper">
                             <input type="password" name="password" id="loginPassword" class="form-input" placeholder="Enter your password" autocomplete="current-password" aria-label="Password" required>
                             <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)" title="Toggle password visibility">👁️</button>

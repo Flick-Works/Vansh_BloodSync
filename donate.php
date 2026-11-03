@@ -37,6 +37,11 @@ if ($ageRow = $ageResult->fetch_assoc()) {
 if ($user_id <= 0 || $center_id <= 0 || $units <= 0 || empty($name) || empty($blood_type)) {
     showBloodSyncError("Please complete the donation form before submitting.", 'user.php');
 }
+
+// Donor age safety verification (Must be 18 to 65 years old)
+if ($age > 0 && ($age < 18 || $age > 65)) {
+    showBloodSyncError("According to national blood safety guidelines, donors must be between 18 and 65 years of age.", 'user.php');
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

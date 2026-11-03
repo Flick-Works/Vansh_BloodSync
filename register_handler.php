@@ -11,6 +11,24 @@ $role = trim($_POST['role'] ?? '');
 $city = trim($_POST['city'] ?? '');
 $address = trim($_POST['address'] ?? '');
 
+// Rate limiting: max 4 registrations per 10 minutes per IP/session to prevent bot spam
+$now = time();
+$clientIp = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+$regKey = 'reg_throttle_' . md5($clientIp);
+if (!isset($_SESSION[$regKey])) {
+    $_SESSION[$regKey] = ['count' => 1, 'time' => $now];
+} else {
+    if ($_SESSION[$regKey]['count'] >= 4 && ($now - $_SESSION[$regKey]['time']) < 600) {
+        $remainingMin = ceil((600 - ($now - $_SESSION[$regKey]['time'])) / 60);
+        header("Location: register.html?role=$role&error=" . urlencode("Too many registrations. Please wait $remainingMin minute(s) before creating another account."));
+        exit;
+    } elseif (($now - $_SESSION[$regKey]['time']) >= 600) {
+        $_SESSION[$regKey] = ['count' => 1, 'time' => $now];
+    } else {
+        $_SESSION[$regKey]['count']++;
+    }
+}
+
 // Validate
 if (strlen($password) < 6) {
     header("Location: register.html?role=$role&error=" . urlencode("Password must be at least 6 characters."));
