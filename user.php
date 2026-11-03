@@ -485,7 +485,7 @@ sort($cities);
                             </label>
                         </div>
 
-                        <!-- REQUEST LOCATION (GOOGLE MAPS) -->
+                        <!-- REQUEST LOCATION (LEAFLET / OPENSTREETMAP) -->
                         <div class="form-group" style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
                                 <label class="form-label" style="margin-bottom:0;">📍 Emergency Location</label>
@@ -500,7 +500,7 @@ sort($cities);
                             </div>
                             <div id="userMapContainer" style="width:100%; height:250px; border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; position:relative; background:#f1f5f9;">
                                 <div id="userMapLoader" style="display:flex; align-items:center; justify-content:center; height:100%; color:var(--text-muted); font-size:0.85rem; padding:12px; text-align:center;">
-                                    Loading Live Google Map...
+                                    Loading Live Map...
                                 </div>
                             </div>
                             <div id="userLocNotice" style="display:none; font-size:11px; padding:8px 12px; border-radius:6px; margin-top:8px; line-height:1.4;"></div>
@@ -648,7 +648,7 @@ sort($cities);
                 return;
             }
             if(!city && (!lat || !lng)) {
-                alert("Please either select a City or pin your emergency location on the Google Map.");
+                alert("Please either select a City or pin your emergency location on the map.");
                 return;
             }
             
@@ -1015,19 +1015,11 @@ sort($cities);
             document.getElementById('userNotifModal').style.display = 'none';
         }
 
-        // Google Maps Integration for User Portal
+        // Free Leaflet OpenStreetMap Integration for User Portal
         let userMap = null;
         let userMarker = null;
         let bankMarkers = [];
-        let activeInfoWindow = null;
-        const GUJARAT_CENTER = { lat: 22.8, lng: 71.8 }; // Neutral state overview
-
-        window.gm_authFailure = function() {
-            console.warn("Google Maps Authentication Failed on User Portal.");
-            showUserLocNotice("⚠️ Google Maps key issue. You can still submit requests with standard city selection.", "#fef2f2", "#991b1b");
-            const loader = document.getElementById('userMapLoader');
-            if (loader) loader.innerHTML = '<div style="padding:15px; color:#64748b;">Map preview unavailable.<br><small>Location selection via city remains active.</small></div>';
-        };
+        const GUJARAT_CENTER = { lat: 22.8, lng: 71.8 };
 
         function showUserLocNotice(msg, bg, color) {
             const notice = document.getElementById('userLocNotice');
@@ -1050,8 +1042,14 @@ sort($cities);
         }
 
         function initUserMap() {
+            if (userMap) return;
+            const mapDiv = document.getElementById('userMapContainer');
+            if (!mapDiv) return;
+            if (typeof L === 'undefined') {
+                setTimeout(initUserMap, 100);
+                return;
+            }
             try {
-                const mapDiv = document.getElementById('userMapContainer');
                 const loader = document.getElementById('userMapLoader');
                 if (loader) loader.style.display = 'none';
 
@@ -1185,7 +1183,6 @@ sort($cities);
                     console.warn("Reverse geocode fallback to coordinates:", err);
                 });
         }
-        }
 
         function getUserCurrentLocation() {
             const btn = document.getElementById('btnUserCurrentLoc');
@@ -1218,7 +1215,7 @@ sort($cities);
                     else if (err.code === 3) reason = "Location detection timed out.";
                     btn.innerHTML = "🎯 Use My Current Location";
                     btn.disabled = false;
-                    showUserLocNotice(`⚠️ ${reason} Please select your location directly on the Google map.`, "#fff7ed", "#c2410c");
+                    showUserLocNotice(`⚠️ ${reason} Please select your location directly on the map.`, "#fff7ed", "#c2410c");
                 },
                 { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 }
             );
