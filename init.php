@@ -24,12 +24,16 @@ if ($db->connect_error) {
     die("Database connection failed: " . $db->connect_error);
 }
 
-// Drop existing tables
+// Drop existing tables safely with foreign key check toggle
+$db->query("SET FOREIGN_KEY_CHECKS = 0");
+$db->query("DROP TABLE IF EXISTS inventory_logs");
+$db->query("DROP TABLE IF EXISTS password_resets");
 $db->query("DROP TABLE IF EXISTS notifications");
 $db->query("DROP TABLE IF EXISTS donations");
 $db->query("DROP TABLE IF EXISTS requests");
 $db->query("DROP TABLE IF EXISTS inventory");
 $db->query("DROP TABLE IF EXISTS users");
+$db->query("SET FOREIGN_KEY_CHECKS = 1");
 
 // Users Table
 $db->query("CREATE TABLE users (

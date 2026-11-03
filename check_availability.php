@@ -52,7 +52,7 @@ if ($hasCoords) {
     $whereLocation = "1=1";
     if (!empty($city)) {
         // If city is also provided, search within city or within 60 km
-        $whereLocation = "(u.city = ? OR ($distFormula IS NOT NULL AND $distFormula <= 60.0))";
+        $whereLocation = "(u.city = ? OR $distFormula <= 60.0)";
         $params[] = $city;
         $params[] = $lat;
         $params[] = $lng;
@@ -60,7 +60,7 @@ if ($hasCoords) {
         $types .= "sddd";
     } else {
         // Search strictly around pinned GPS coordinates within 100 km
-        $whereLocation = "($distFormula IS NOT NULL AND $distFormula <= 100.0)";
+        $whereLocation = "($distFormula <= 100.0)";
         $params[] = $lat;
         $params[] = $lng;
         $params[] = $lat;

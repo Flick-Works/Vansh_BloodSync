@@ -87,9 +87,30 @@ if ($res) {
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <input type="hidden" name="location_address" id="hosp_loc_addr" value="">
-                        <input type="hidden" name="latitude" id="hosp_lat" value="">
-                        <input type="hidden" name="longitude" id="hosp_lng" value="">
+
+                        <!-- Hospital Delivery Location (Leaflet / OpenStreetMap) -->
+                        <div class="form-group" style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                                <label class="form-label" style="margin-bottom:0;">📍 Delivery Location</label>
+                                <button type="button" class="btn btn-sm btn-outline" id="btnHospCurrentLoc" onclick="getHospCurrentLocation()" style="width:auto; padding:5px 12px; font-size:11px; display:inline-flex; align-items:center; gap:4px; font-weight:600;">
+                                    🎯 Use Current Location
+                                </button>
+                            </div>
+                            <div style="margin-bottom:8px;">
+                                <input type="text" id="hosp_loc_search" class="form-input" placeholder="Search hospital address or landmark in Gujarat...">
+                            </div>
+                            <div id="hospMapContainer" style="width:100%; height:220px; border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; position:relative; background:#f1f5f9;">
+                                <div id="hospMapLoader" style="display:flex; align-items:center; justify-content:center; height:100%; color:var(--text-muted); font-size:0.85rem; padding:12px; text-align:center;">
+                                    Loading Live Map...
+                                </div>
+                            </div>
+                            <div id="hospLocNotice" style="display:none; font-size:11px; padding:8px 12px; border-radius:6px; margin-top:8px; line-height:1.4;"></div>
+                            <div style="margin-top:8px;">
+                                <input type="text" name="location_address" id="hosp_loc_addr" class="form-input" placeholder="Hospital delivery pin address" style="font-size:12px; background:#f8fafc;" readonly>
+                                <input type="hidden" name="latitude" id="hosp_lat" value="">
+                                <input type="hidden" name="longitude" id="hosp_lng" value="">
+                            </div>
+                        </div>
 
                         <div class="form-group">
                             <label class="urgent-toggle">
@@ -322,6 +343,13 @@ if ($res) {
         }
 
         function initHospMap() {
+            if (hospMap) return;
+            const container = document.getElementById('hospMapContainer');
+            if (!container) return;
+            if (typeof L === 'undefined') {
+                setTimeout(initHospMap, 100);
+                return;
+            }
             try {
                 const loader = document.getElementById('hospMapLoader');
                 if (loader) loader.style.display = 'none';

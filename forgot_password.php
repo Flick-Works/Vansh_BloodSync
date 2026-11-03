@@ -8,71 +8,100 @@ $messageType = '';
 $simulatedLink = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
-    $role = trim($_POST['role'] ?? 'user');
-
-    if (empty($email)) {
-        $message = "Please provide your registered email address.";
+    if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
+        $message = "Invalid or expired session security token. Please refresh and try again.";
         $messageType = "danger";
     } else {
-        // Ensure password_resets table exists
-        $db->query("CREATE TABLE IF NOT EXISTS `password_resets` (
-            `id` INT AUTO_INCREMENT PRIMARY KEY,
-            `email` VARCHAR(100) NOT NULL,
-            `role` VARCHAR(20) NOT NULL,
-            `token` VARCHAR(64) NOT NULL,
-            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            INDEX (`token`),
-            INDEX (`email`)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $now = time();
+        $clientIp = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        $rateKey = 'forgot_attempts_' . md5($clientIp);
 
-        // Verify user exists
-        $stmt = $db->prepare("SELECT id, name FROM users WHERE email = ? AND role = ?");
-        $stmt->bind_param("ss", $email, $role);
-        $stmt->execute();
-        $userRes = $stmt->get_result();
-
-        if ($userRes && $userRes->num_rows > 0) {
-            $userRow = $userRes->fetch_assoc();
-            $token = bin2hex(random_bytes(32));
-
-            // Clean old tokens for this email
-            $delStmt = $db->prepare("DELETE FROM password_resets WHERE email = ? AND role = ?");
-            $delStmt->bind_param("ss", $email, $role);
-            $delStmt->execute();
-
-            // Insert new reset token
-            $insStmt = $db->prepare("INSERT INTO password_resets (email, role, token) VALUES (?, ?, ?)");
-            $insStmt->bind_param("sss", $email, $role, $token);
-            $insStmt->execute();
-
-            $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-            $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-            $path = rtrim(dirname($_SERVER['REQUEST_URI']), '/\\');
-            $resetUrl = "{$proto}://{$host}{$path}/reset_password.php?token={$token}";
-
-            // Try sending email if SMTP is configured
-            $emailSubject = "BloodSync — Password Reset Request";
-            $emailHtml = "<p>Hello <strong>" . htmlspecialchars($userRow['name']) . "</strong>,</p>" .
-                         "<p>We received a request to reset your password on BloodSync. Click below to proceed:</p>" .
-                         "<p><a href='{$resetUrl}' style='display:inline-block; padding:10px 20px; background:#dc2626; color:white; text-decoration:none; border-radius:6px; font-weight:bold;'>Reset My Password</a></p>" .
-                         "<p>This link expires in 30 minutes. If you did not request this, you can safely ignore this email.</p>";
-
-            $dispatch = sendEmailNotification($email, $emailSubject, $emailHtml);
-
-            if ($dispatch['status'] === 'sent') {
-                $message = "A password reset link has been dispatched to your email address.";
-                $messageType = "success";
-            } else {
-                // Local simulation / fallback for offline/demo environment
-                $message = "Password reset instructions generated successfully.";
-                $messageType = "success";
-                $simulatedLink = $resetUrl;
+        if (isset($_SESSION[$rateKey])) {
+            $attempts = (int)$_SESSION[$rateKey]['count'];
+            $firstTime = (int)$_SESSION[$rateKey]['time'];
+            if ($attempts >= 5 && ($now - $firstTime) < 900) {
+                $remMin = ceil((900 - ($now - $firstTime)) / 60);
+                $message = "Too many password reset attempts. Please wait {$remMin} minute(s) before trying again.";
+                $messageType = "danger";
+            } elseif (($now - $firstTime) >= 900) {
+                unset($_SESSION[$rateKey]);
             }
-        } else {
-            // Uniform response to prevent account enumeration
-            $message = "If an account matches that email, a password reset link has been generated.";
-            $messageType = "info";
+        }
+
+        if (empty($message)) {
+            if (!isset($_SESSION[$rateKey])) {
+                $_SESSION[$rateKey] = ['count' => 1, 'time' => $now];
+            } else {
+                $_SESSION[$rateKey]['count']++;
+            }
+
+            $email = trim($_POST['email'] ?? '');
+            $role = trim($_POST['role'] ?? 'user');
+
+            if (empty($email)) {
+                $message = "Please provide your registered email address.";
+                $messageType = "danger";
+            } else {
+                // Ensure password_resets table exists
+                $db->query("CREATE TABLE IF NOT EXISTS `password_resets` (
+                    `id` INT AUTO_INCREMENT PRIMARY KEY,
+                    `email` VARCHAR(100) NOT NULL,
+                    `role` VARCHAR(20) NOT NULL,
+                    `token` VARCHAR(64) NOT NULL,
+                    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    INDEX (`token`),
+                    INDEX (`email`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+                // Verify user exists
+                $stmt = $db->prepare("SELECT id, name FROM users WHERE email = ? AND role = ?");
+                $stmt->bind_param("ss", $email, $role);
+                $stmt->execute();
+                $userRes = $stmt->get_result();
+
+                if ($userRes && $userRes->num_rows > 0) {
+                    $userRow = $userRes->fetch_assoc();
+                    $token = bin2hex(random_bytes(32));
+
+                    // Clean old tokens for this email
+                    $delStmt = $db->prepare("DELETE FROM password_resets WHERE email = ? AND role = ?");
+                    $delStmt->bind_param("ss", $email, $role);
+                    $delStmt->execute();
+
+                    // Insert new reset token
+                    $insStmt = $db->prepare("INSERT INTO password_resets (email, role, token) VALUES (?, ?, ?)");
+                    $insStmt->bind_param("sss", $email, $role, $token);
+                    $insStmt->execute();
+
+                    $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+                    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+                    $path = rtrim(dirname($_SERVER['REQUEST_URI']), '/\\');
+                    $resetUrl = "{$proto}://{$host}{$path}/reset_password.php?token={$token}";
+
+                    // Try sending email if SMTP is configured
+                    $emailSubject = "BloodSync — Password Reset Request";
+                    $emailHtml = "<p>Hello <strong>" . htmlspecialchars($userRow['name']) . "</strong>,</p>" .
+                                 "<p>We received a request to reset your password on BloodSync. Click below to proceed:</p>" .
+                                 "<p><a href='{$resetUrl}' style='display:inline-block; padding:10px 20px; background:#dc2626; color:white; text-decoration:none; border-radius:6px; font-weight:bold;'>Reset My Password</a></p>" .
+                                 "<p>This link expires in 30 minutes. If you did not request this, you can safely ignore this email.</p>";
+
+                    $dispatch = sendEmailNotification($email, $emailSubject, $emailHtml);
+
+                    if ($dispatch['status'] === 'sent') {
+                        $message = "A password reset link has been dispatched to your email address.";
+                        $messageType = "success";
+                    } else {
+                        // Local simulation / fallback for offline/demo environment
+                        $message = "Password reset instructions generated successfully.";
+                        $messageType = "success";
+                        $simulatedLink = $resetUrl;
+                    }
+                } else {
+                    // Uniform response to prevent account enumeration
+                    $message = "If an account matches that email, a password reset link has been generated.";
+                    $messageType = "info";
+                }
+            }
         }
     }
 }
@@ -129,6 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST" action="forgot_password.php">
+                <?php echo csrfField(); ?>
                 <div class="form-group">
                     <label class="form-label">Account Role</label>
                     <select name="role" class="form-select" required>

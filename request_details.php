@@ -269,7 +269,7 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
                             <td>
                                 <?php if (!empty($req['phone'])): ?>
                                     <a href="tel:<?php echo htmlspecialchars($req['phone']); ?>" style="color:var(--text); text-decoration:none;">📞 <?php echo htmlspecialchars($req['phone']); ?></a>
-                                    <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $req['phone']); ?>" target="_blank" style="margin-left:6px; font-size:12px; color:#16a34a; font-weight:bold;">[WhatsApp]</a>
+                                    <a href="<?php echo htmlspecialchars(getWhatsAppUrl($req['phone'], 'Hello from BloodSync regarding blood request #' . $req['id'])); ?>" target="_blank" style="margin-left:6px; font-size:12px; color:#16a34a; font-weight:bold;">[WhatsApp]</a>
                                 <?php else: ?>
                                     <span style="color:var(--text-muted);">Not provided</span>
                                 <?php endif; ?>
@@ -304,13 +304,13 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
                 </div>
                 <div class="card-body">
                     <div id="mapErrorBanner" class="map-error-banner">
-                        ⚠️ <strong>Google Maps Notice:</strong> Live map rendering is unavailable (API key not configured or offline). You can still navigate directly using the <strong>Get Directions</strong> button below.
+                        ⚠️ <strong>Map Notice:</strong> Live map rendering is temporarily unavailable. You can still navigate directly using the <strong>Get Directions</strong> button below.
                     </div>
 
                     <?php if ($hasCoordinates): ?>
                         <div id="requestMap" class="map-container">
                             <div id="mapLoader" style="display:flex; align-items:center; justify-content:center; height:100%; color:var(--text-muted);">
-                                Loading Google Map...
+                                Loading Live Map...
                             </div>
                         </div>
                         <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -370,6 +370,10 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
                 setTimeout(() => { leafletMap.invalidateSize(); }, 250);
             } catch(e) {
                 console.error("Leaflet map error:", e);
+                const banner = document.getElementById('mapErrorBanner');
+                if (banner) banner.style.display = 'block';
+                const loader = document.getElementById('mapLoader');
+                if (loader) loader.style.display = 'none';
             }
         });
     </script>

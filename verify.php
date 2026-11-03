@@ -11,7 +11,7 @@ if (!empty($certInput)) {
     $searched = true;
     // Extract numeric ID if formatted as BS-2026-DON-000123
     $donationId = 0;
-    if (preg_match('/(?:BS-\d+-DON-)?(\d+)/i', $certInput, $matches)) {
+    if (preg_match('/^(?:BS-(?:\d{4}-)?DON-)?(\d+)$/i', $certInput, $matches)) {
         $donationId = (int)$matches[1];
     }
 

@@ -23,12 +23,27 @@ $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '' && is_num
 $location_address = trim($_POST['location_address'] ?? '');
 $sessionRole = $_SESSION['role'] ?? '';
 
+$redirect = $requester_type === 'hospital' ? 'hospital.php' : 'user.php';
+
 $centerStmt = $db->prepare("SELECT role FROM users WHERE id = ?");
 $centerStmt->bind_param("i", $center_id);
 $centerStmt->execute();
 $centerRow = $centerStmt->get_result()->fetch_assoc();
 if (!$centerRow || $centerRow['role'] !== 'bank' || ($requester_type === 'hospital' && $sessionRole !== 'hospital') || ($requester_type !== 'hospital' && $sessionRole !== 'user')) {
-    showBloodSyncError("Requests can only be sent to registered blood banks.", $requester_type === 'hospital' ? 'hospital.php' : 'user.php');
+    showBloodSyncError("Requests can only be sent to registered blood banks.", $redirect);
+}
+
+if (empty($requester_name) || empty($phone)) {
+    showBloodSyncError("Please provide a valid name and contact phone number.", $redirect);
+}
+
+$validBloodTypes = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+if (!in_array($blood_type, $validBloodTypes, true)) {
+    showBloodSyncError("Please select a valid blood type.", $redirect);
+}
+
+if ($units <= 0 || $units > 50) {
+    showBloodSyncError("Please enter a valid number of units (1 to 50).", $redirect);
 }
 
 // Strict Server-Side Validation: Ensure coordinates are valid geographic ranges
@@ -43,11 +58,10 @@ if (empty($location_address) && $latitude !== null && $longitude !== null) {
 }
 
 $stmt = $db->prepare("INSERT INTO requests (user_id, center_id, requester_name, requester_type, phone, blood_type, units, is_urgent, latitude, longitude, location_address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-$stmt->bind_param("iisssssidds", $user_id, $center_id, $requester_name, $requester_type, $phone, $blood_type, $units, $is_urgent, $latitude, $longitude, $location_address);
+$stmt->bind_param("iissssiidds", $user_id, $center_id, $requester_name, $requester_type, $phone, $blood_type, $units, $is_urgent, $latitude, $longitude, $location_address);
 $stmt->execute();
 
 $requestId = $db->insert_id;
-$redirect = $requester_type == 'hospital' ? 'hospital.php' : 'user.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">

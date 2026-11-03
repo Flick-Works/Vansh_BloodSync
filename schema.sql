@@ -7,6 +7,8 @@ CREATE DATABASE IF NOT EXISTS `blood_bank` CHARACTER SET utf8mb4 COLLATE utf8mb4
 USE `blood_bank`;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `inventory_logs`;
+DROP TABLE IF EXISTS `password_resets`;
 DROP TABLE IF EXISTS `notifications`;
 DROP TABLE IF EXISTS `donations`;
 DROP TABLE IF EXISTS `requests`;

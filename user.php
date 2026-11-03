@@ -687,12 +687,15 @@ document.addEventListener('keydown', function(event) {
             if(lat && lng) queryParams += `&lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`;
             
             fetch(`check_availability.php?${queryParams}`)
-            .then(r=>r.json())
+            .then(r => {
+                if (!r.ok) throw new Error("Server responded with HTTP " + r.status);
+                return r.json();
+            })
             .then(data => {
                 let centerSelect = $('#req_center');
                 centerSelect.empty();
                 
-                if(data.length === 0) {
+                if(!Array.isArray(data) || data.length === 0) {
                     let locDesc = city ? city : (lat ? "your pinned location" : "the selected area");
                     alert("No centers near " + locDesc + " currently have " + units + " units of " + blood + " (or medically compatible groups).");
                     document.getElementById('centersResult').style.display = 'none';
@@ -714,6 +717,10 @@ document.addEventListener('keydown', function(event) {
                 if (lat && lng) {
                     fetchNearbyBloodBanks(parseFloat(lat), parseFloat(lng));
                 }
+            })
+            .catch(err => {
+                console.error("Availability search error:", err);
+                alert("Could not check availability. Please check your network connection and try again.");
             });
         }
         
@@ -970,9 +977,12 @@ document.addEventListener('keydown', function(event) {
 
         function openUserNotifDetails(reqId) {
             fetch('get_my_notifications.php')
-                .then(r => r.json())
+                .then(r => {
+                    if (!r.ok) throw new Error("HTTP " + r.status);
+                    return r.json();
+                })
                 .then(list => {
-                    let items = list.filter(n => parseInt(n.request_id) === parseInt(reqId));
+                    let items = Array.isArray(list) ? list.filter(n => parseInt(n.request_id) === parseInt(reqId)) : [];
                     let body = document.getElementById('userNotifModalBody');
 
                     if (!items || items.length === 0) {
@@ -1300,7 +1310,7 @@ document.addEventListener('keydown', function(event) {
                                     <span style="color:#64748b; font-size:11px;">${escapeHtml(c.address || '')}</span><br>
                                     📞 <a href="tel:${escapeHtml(c.phone || '')}" style="color:#2563eb; text-decoration:none; font-weight:600;">${escapeHtml(c.phone || '')}</a><br>
                                     <span style="font-size:11px; color:#16a34a; font-weight:600;">🩸 Total Stock: ${escapeHtml(String(c.total_units || 0))} units</span><br>
-                                    <button type="button" onclick="selectNearbyCenter(${parseInt(c.id)}, '${escape(c.name)}', '${escape(c.city)}', '${escape(c.matched_blood_type || '')}')" style="margin-top:6px; background:#dc2626; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-size:11px; font-weight:600;">Select this Center</button>
+                                    <button type="button" onclick="selectNearbyCenter(${parseInt(c.id)}, '${encodeURIComponent(c.name)}', '${encodeURIComponent(c.city)}', '${encodeURIComponent(c.matched_blood_type || '')}')" style="margin-top:6px; background:#dc2626; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-size:11px; font-weight:600;">Select this Center</button>
                                 </div>
                             `;
 
@@ -1322,7 +1332,7 @@ document.addEventListener('keydown', function(event) {
                                     </div>
                                     <div style="font-size:11px; margin-top:2px;">${stockBadge}</div>
                                 </div>
-                                <button type="button" class="btn btn-sm btn-outline" style="width:auto; padding:4px 10px; font-size:11px; font-weight:600; white-space:nowrap;" onclick="selectNearbyCenter(${parseInt(c.id)}, '${escape(c.name)}', '${escape(c.city)}', '${escape(c.matched_blood_type || '')}')">
+                                <button type="button" class="btn btn-sm btn-outline" style="width:auto; padding:4px 10px; font-size:11px; font-weight:600; white-space:nowrap;" onclick="selectNearbyCenter(${parseInt(c.id)}, '${encodeURIComponent(c.name)}', '${encodeURIComponent(c.city)}', '${encodeURIComponent(c.matched_blood_type || '')}')">
                                     Select
                                 </button>
                             </div>
@@ -1339,13 +1349,13 @@ document.addEventListener('keydown', function(event) {
 
         function selectNearbyCenter(centerId, centerName, city, matchedBlood) {
             let centerSelect = $('#req_center');
-            let decodedName = unescape(centerName);
-            let decodedCity = unescape(city);
+            let decodedName = decodeURIComponent(centerName);
+            let decodedCity = decodeURIComponent(city);
 
             // If options exist, find or append
             if ($('#req_center option[value="' + centerId + '"]').length === 0) {
                 let opt = new Option(`${decodedName} (${decodedCity})`, centerId, true, true);
-                if (matchedBlood) $(opt).attr('data-blood', unescape(matchedBlood));
+                if (matchedBlood) $(opt).attr('data-blood', decodeURIComponent(matchedBlood));
                 centerSelect.append(opt);
             } else {
                 centerSelect.val(centerId);
