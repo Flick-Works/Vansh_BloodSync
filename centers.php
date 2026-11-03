@@ -40,6 +40,22 @@ function getDashboardLink($role) {
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
     <link rel="stylesheet" href="ruby-glass.css?v=10">
     <style>
+        .centers-hero-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.48)) !important;
+            border: 1px solid rgba(255, 255, 255, 0.94) !important;
+            border-radius: 26px !important;
+            padding: 24px 28px !important;
+            box-shadow: 0 14px 34px rgba(76, 43, 47, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+            backdrop-filter: blur(20px) saturate(140%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+            margin-bottom: 24px !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            flex-wrap: wrap !important;
+            gap: 16px !important;
+        }
+
         /* Custom UI Enhancements for Find Centers */
         .filter-container {
             background: rgba(255, 255, 255, 0.76);
@@ -330,18 +346,22 @@ function getDashboardLink($role) {
     </nav>
 
     <div class="page-wrapper animate-in" style="max-width:1200px; margin:0 auto; padding:32px 20px;">
-        <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
-            <div>
-                <h1 style="display:flex; align-items:center; gap:12px; margin:0 0 6px 0;">
-                    <span class="page-header-icon" style="background:rgba(220,38,38,0.12); color:#dc2626; border-radius:14px; display:inline-grid; place-items:center; width:44px; height:44px; font-size:1.4rem;">🩸</span>
-                    <span>Find Blood Centers</span>
+        <div class="centers-hero-card">
+            <div style="flex:1; min-width:260px;">
+                <div style="display:inline-flex; align-items:center; gap:8px; margin-bottom:6px;">
+                    <span style="background:rgba(220,38,38,0.12); color:#dc2626; border-radius:10px; display:inline-grid; place-items:center; width:30px; height:30px; font-size:1.05rem;">🩸</span>
+                    <span style="font-size:0.75rem; font-weight:800; color:#b91c1c; text-transform:uppercase; letter-spacing:0.8px;">VERIFIED BLOOD NETWORK</span>
+                </div>
+                <h1 style="font-size:clamp(1.5rem, 3vw, 1.95rem); font-weight:800; color:#0f172a; margin:0 0 6px 0; letter-spacing:-0.03em; line-height:1.2;">
+                    Find Blood Centers
                 </h1>
-                <p style="margin:0; color:var(--text-secondary); font-size:0.95rem;">
+                <p style="margin:0; color:#475569; font-size:0.95rem; line-height:1.55; max-width:680px;">
                     Locate nearby hospitals and verified blood banks to donate or request blood in real-time.
                 </p>
             </div>
-            <div id="centersCountBadge" class="badge" style="background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; font-size:0.84rem; padding:8px 18px; border-radius:999px; font-weight:700;">
-                Finding Centers...
+            <div id="centersCountBadge" style="background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; font-size:0.84rem; padding:8px 18px; border-radius:999px; font-weight:700; display:inline-flex; align-items:center; gap:8px; box-shadow:0 2px 8px rgba(220,38,38,0.08); white-space:nowrap;">
+                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#22c55e;"></span>
+                <span id="centersCountText">Finding Centers...</span>
             </div>
         </div>
 
@@ -465,12 +485,12 @@ function getDashboardLink($role) {
                     const grid = document.getElementById('centersGrid');
                     
                     if (data.length === 0) {
-                        countBadge.innerText = '0 Centers Found';
+                        const textEl = document.getElementById('centersCountText'); if(textEl) textEl.innerText = '0 Centers Found'; else countBadge.innerText = '0 Centers Found';
                         setCentersState('empty', 'No blood centers found', 'Try searching another city, removing the blood group filter, or clearing keywords.');
                         return;
                     }
                     
-                    countBadge.innerText = `${data.length} Centers Verified`;
+                    const textEl = document.getElementById('centersCountText'); if(textEl) textEl.innerText = `${data.length} Centers Verified`; else countBadge.innerText = `${data.length} Centers Verified`;
                     let html = '';
                     data.forEach(c => {
                         let isBank = c.role === 'bank';
@@ -544,7 +564,7 @@ function getDashboardLink($role) {
                 .catch(error => {
                     if (requestId !== latestCenterRequest) return;
                     console.error('Unable to load blood centers:', error);
-                    countBadge.innerText = 'Search Error';
+                    const textEl = document.getElementById('centersCountText'); if(textEl) textEl.innerText = 'Search Error'; else countBadge.innerText = 'Search Error';
                     setCentersState('error', 'We could not load centers', 'Check your connection or try another search.');
                 })
                 .finally(() => {
