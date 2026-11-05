@@ -19,7 +19,7 @@ if ($res) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hospital Portal — BloodSync</title>
-    <link rel="stylesheet" href="ruby-glass.css?v=13">
+    <link rel="stylesheet" href="ruby-glass.css?v=14">
     <script src="mobile-nav.js?v=3"></script>
     <!-- Leaflet OpenStreetMap (100% Free, Zero Watermark, No API Key Required) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />

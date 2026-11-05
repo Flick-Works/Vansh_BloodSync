@@ -45,7 +45,7 @@ if (!empty($certInput)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verify Blood Donation Certificate — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=13">
+    <link rel="stylesheet" href="ruby-glass.css?v=14">
     <style>
         .verify-wrapper {
             min-height: calc(100vh - 70px);

@@ -19,6 +19,29 @@
     --shadow-glow: 0 10px 28px rgba(191, 32, 59, 0.2) !important;
 }
 
+/* Disable Mobile Android / Chrome Blue Tap Highlight Overlay & Blue Outline */
+*, *::before, *::after {
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+a, button, input, select, textarea, label, [role="button"], [tabindex], .card, .btn, .nav-btn, .chip, .list-item, .blood-chip, .quick-chip, .urgent-toggle {
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none;
+}
+
+:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+button:focus, a:focus, [role="button"]:focus {
+    outline: none !important;
+}
+
+button, .btn, .nav-btn, .quick-chip, .blood-chip, .role-tab, .filter-chip, .mobile-nav-toggle {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
 body:has(.auth-layout) .role-tab.active {
     color: #a51d35 !important;
     background: transparent !important;

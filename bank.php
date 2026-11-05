@@ -11,7 +11,7 @@ $csrfToken = generateCsrfToken();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blood Bank Dashboard — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=13">
+    <link rel="stylesheet" href="ruby-glass.css?v=14">
     <script src="mobile-nav.js?v=3"></script>
     <style>
         body:has(.bank-dashboard) { background: var(--bg); }

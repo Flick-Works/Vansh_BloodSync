@@ -56,7 +56,7 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blood Request #<?php echo $req['id']; ?> Location — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=13">
+    <link rel="stylesheet" href="ruby-glass.css?v=14">
     <script src="mobile-nav.js?v=3"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
