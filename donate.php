@@ -50,7 +50,7 @@ if ($age > 0 && ($age < 18 || $age > 65)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Donation Pledge Successful — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=8">
+    <link rel="stylesheet" href="ruby-glass.css?v=13">
 </head>
 <body>
 <?php

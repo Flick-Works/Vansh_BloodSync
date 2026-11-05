@@ -38,7 +38,8 @@ function getDashboardLink($role) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Find Blood Centers — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=10">
+    <link rel="stylesheet" href="ruby-glass.css?v=13">
+    <script src="mobile-nav.js?v=3"></script>
     <style>
         .centers-hero-card {
             background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.48)) !important;
@@ -414,7 +415,140 @@ function getDashboardLink($role) {
         </div>
     </div>
 
+    <div id="actionConfirmModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" onclick="closeActionConfirm(event)">
+        <div class="logout-dialog" onclick="event.stopPropagation()">
+            <div class="logout-icon" id="actionConfirmIcon">✓</div>
+            <h2 id="actionConfirmTitle">Confirm Action</h2>
+            <p id="actionConfirmMessage"></p>
+            <div class="logout-actions">
+                <button type="button" class="logout-cancel" onclick="closeActionConfirm()">Cancel</button>
+                <button type="button" class="logout-confirm" id="actionConfirmBtn" onclick="runConfirmedAction()">✓ Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // In-UI Ruby Glass Alert Modal (Replaces native browser alert on all platforms)
+        window.showRubyAlert = function(message, title, icon, onOk) {
+            document.querySelectorAll('.app-alert').forEach(a => a.remove());
+
+            const overlay = document.createElement('div');
+            overlay.className = 'app-alert ruby-glass-alert is-open';
+            overlay.setAttribute('role', 'alertdialog');
+            overlay.setAttribute('aria-modal', 'true');
+            const alertIcon = icon || '🩸';
+            const alertTitle = title || 'BloodSync Notice';
+            overlay.innerHTML = `
+                <div class="app-alert-dialog" onclick="event.stopPropagation()">
+                    <div class="app-alert-icon">${alertIcon}</div>
+                    <h2>${escapeHtml(alertTitle)}</h2>
+                    <p></p>
+                    <div style="margin-top:16px;">
+                        <button type="button" class="btn btn-primary app-alert-btn">Got it</button>
+                    </div>
+                </div>
+            `;
+            overlay.querySelector('p').textContent = String(message !== undefined && message !== null ? message : '');
+            
+            function dismiss() {
+                overlay.remove();
+                if (typeof onOk === 'function') onOk();
+            }
+
+            const btn = overlay.querySelector('.app-alert-btn');
+            btn.onclick = dismiss;
+            overlay.onclick = (e) => { if (e.target === overlay) dismiss(); };
+            document.body.appendChild(overlay);
+            btn.focus();
+        };
+
+        window.alert = function(message) {
+            window.showRubyAlert(message);
+        };
+
+        window.confirm = function(message, onConfirm) {
+            console.warn('Native confirm() intercepted to prevent Android system popup: ' + message);
+            if (typeof onConfirm === 'function') {
+                openActionConfirm(message, onConfirm);
+            } else {
+                openActionConfirm(message, null);
+            }
+            return false;
+        };
+
+        window.prompt = function(message) {
+            console.warn('Native prompt() intercepted: ' + message);
+            window.showRubyToast(message || 'Prompts are not supported.', 'warning');
+            return null;
+        };
+
+        window.showRubyToast = function(message, type = 'info', duration = 3500) {
+            if (!message) return;
+            let container = document.getElementById('rubyToastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'rubyToastContainer';
+                container.className = 'ruby-toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `ruby-toast ruby-toast-${type}`;
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            const icons = { success: '✓', warning: '⚠️', error: '!', info: '🩸' };
+            const icon = icons[type] || '🩸';
+            toast.innerHTML = `<span class="ruby-toast-icon">${icon}</span><span class="ruby-toast-msg"></span>`;
+            toast.querySelector('.ruby-toast-msg').textContent = String(message || '');
+            toast.onclick = () => {
+                toast.classList.add('is-leaving');
+                setTimeout(() => toast.remove(), 220);
+            };
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.classList.add('is-leaving');
+                    setTimeout(() => toast.remove(), 220);
+                }
+            }, duration);
+        };
+
+        function openActionConfirm(message, action, options) {
+            if (typeof window.openActionConfirm === 'function' && window.openActionConfirm !== openActionConfirm) {
+                return window.openActionConfirm(message, action, options);
+            }
+            window.pendingAction = action;
+            const msgEl = document.getElementById('actionConfirmMessage');
+            if (msgEl) msgEl.textContent = message || '';
+            const modal = document.getElementById('actionConfirmModal');
+            if (modal) {
+                modal.classList.add('is-open');
+                document.body.classList.add('has-ruby-modal-open');
+                const cancelBtn = modal.querySelector('.logout-cancel');
+                if (cancelBtn) cancelBtn.focus();
+            }
+        }
+        function closeActionConfirm(event) {
+            if (typeof window.closeActionConfirm === 'function' && window.closeActionConfirm !== closeActionConfirm) {
+                return window.closeActionConfirm(event);
+            }
+            if (event && event.target !== event.currentTarget) return;
+            window.pendingAction = null;
+            const modal = document.getElementById('actionConfirmModal');
+            if (modal) modal.classList.remove('is-open');
+            if (!document.querySelector('.logout-modal.is-open, .app-alert.is-open')) {
+                document.body.classList.remove('has-ruby-modal-open');
+            }
+        }
+        function runConfirmedAction() {
+            if (typeof window.runConfirmedAction === 'function' && window.runConfirmedAction !== runConfirmedAction) {
+                return window.runConfirmedAction();
+            }
+            const action = window.pendingAction;
+            window.pendingAction = null;
+            closeActionConfirm();
+            if (typeof action === 'function') action();
+        }
+
         // Utility: safely escape text before inserting into innerHTML
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
@@ -568,6 +702,7 @@ function getDashboardLink($role) {
                     console.error('Unable to load blood centers:', error);
                     const textEl = document.getElementById('centersCountText'); if(textEl) textEl.innerText = 'Search Error'; else countBadge.innerText = 'Search Error';
                     setCentersState('error', 'We could not load centers', 'Check your connection or try another search.');
+                    showRubyToast('Unable to load blood centers. Check your connection.', 'warning');
                 })
                 .finally(() => {
                     if (requestId !== latestCenterRequest) return;
@@ -585,6 +720,6 @@ function getDashboardLink($role) {
         // Load initially
         loadCenters();
     </script>
-    <script src="mobile-nav.js?v=1" defer></script>
+    <script src="mobile-nav.js?v=3" defer></script>
 </body>
 </html>

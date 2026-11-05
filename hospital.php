@@ -19,8 +19,8 @@ if ($res) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hospital Portal — BloodSync</title>
-    <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=8">
+    <link rel="stylesheet" href="ruby-glass.css?v=13">
+    <script src="mobile-nav.js?v=3"></script>
     <!-- Leaflet OpenStreetMap (100% Free, Zero Watermark, No API Key Required) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -92,12 +92,12 @@ if ($res) {
                         <div class="form-group" style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
                                 <label class="form-label" style="margin-bottom:0;">📍 Delivery Location</label>
-                                <button type="button" class="btn btn-sm btn-outline" id="btnHospCurrentLoc" onclick="getHospCurrentLocation()" style="width:auto; padding:5px 12px; font-size:11px; display:inline-flex; align-items:center; gap:4px; font-weight:600;">
+                                <button type="button" class="btn btn-sm btn-outline" id="btnHospCurrentLoc" onclick="getHospCurrentLocation()" style="min-height:38px; padding:6px 14px; font-size:12px; display:inline-flex; align-items:center; gap:6px; font-weight:700;">
                                     🎯 Use Current Location
                                 </button>
                             </div>
                             <div style="margin-bottom:8px;">
-                                <input type="text" id="hosp_loc_search" class="form-input" placeholder="Search hospital address or landmark in Gujarat...">
+                                <input type="text" id="hosp_loc_search" class="form-input" placeholder="Search address, landmark, or area in Gujarat...">
                             </div>
                             <div id="hospMapContainer" style="width:100%; height:220px; border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; position:relative; background:#f1f5f9;">
                                 <div id="hospMapLoader" style="display:flex; align-items:center; justify-content:center; height:100%; color:var(--text-muted); font-size:0.85rem; padding:12px; text-align:center;">
@@ -160,12 +160,12 @@ if ($res) {
     </div>
     <div id="actionConfirmModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" onclick="closeActionConfirm(event)">
         <div class="logout-dialog" onclick="event.stopPropagation()">
-            <div class="logout-icon">!</div>
-            <h2 id="actionConfirmTitle">Confirm action</h2>
+            <div class="logout-icon" id="actionConfirmIcon">✓</div>
+            <h2 id="actionConfirmTitle">Confirm Action</h2>
             <p id="actionConfirmMessage"></p>
             <div class="logout-actions">
                 <button type="button" class="logout-cancel" onclick="closeActionConfirm()">Cancel</button>
-                <button type="button" class="logout-confirm" onclick="runConfirmedAction()">Confirm</button>
+                <button type="button" class="logout-confirm" id="actionConfirmBtn" onclick="runConfirmedAction()">✓ Confirm</button>
             </div>
         </div>
     </div>
@@ -185,44 +185,145 @@ if ($res) {
                 .replace(/'/g, '&#039;');
         }
 
-        window.alert = function(message) {
+        // In-UI Ruby Glass Alert Modal (Replaces native browser alert on all platforms)
+        window.showRubyAlert = function(message, title, icon, onOk) {
+            document.querySelectorAll('.app-alert').forEach(a => a.remove());
+
             const overlay = document.createElement('div');
-            overlay.className = 'app-alert';
-            overlay.innerHTML = `<div class="app-alert-dialog"><div class="app-alert-icon">!</div><h2>BloodSync Notice</h2><p></p><button type="button">Got it</button></div>`;
-            overlay.querySelector('p').textContent = message;
-            overlay.querySelector('button').onclick = () => overlay.remove();
-            overlay.onclick = event => { if (event.target === overlay) overlay.remove(); };
+            overlay.className = 'app-alert ruby-glass-alert is-open';
+            overlay.setAttribute('role', 'alertdialog');
+            overlay.setAttribute('aria-modal', 'true');
+            const alertIcon = icon || '🩸';
+            const alertTitle = title || 'BloodSync Notice';
+            overlay.innerHTML = `
+                <div class="app-alert-dialog" onclick="event.stopPropagation()">
+                    <div class="app-alert-icon">${alertIcon}</div>
+                    <h2>${escapeHtml(alertTitle)}</h2>
+                    <p></p>
+                    <div style="margin-top:16px;">
+                        <button type="button" class="btn btn-primary app-alert-btn">Got it</button>
+                    </div>
+                </div>
+            `;
+            overlay.querySelector('p').textContent = String(message !== undefined && message !== null ? message : '');
+            
+            function dismiss() {
+                overlay.remove();
+                if (typeof onOk === 'function') onOk();
+            }
+
+            const btn = overlay.querySelector('.app-alert-btn');
+            btn.onclick = dismiss;
+            overlay.onclick = (e) => { if (e.target === overlay) dismiss(); };
             document.body.appendChild(overlay);
-            overlay.querySelector('button').focus();
+            btn.focus();
+        };
+
+        window.alert = function(message) {
+            window.showRubyAlert(message);
+        };
+
+        window.confirm = function(message, onConfirm) {
+            console.warn('Native confirm() intercepted to prevent Android system popup: ' + message);
+            if (typeof onConfirm === 'function') {
+                openActionConfirm(message, onConfirm);
+            } else {
+                openActionConfirm(message, null);
+            }
+            return false;
+        };
+
+        window.prompt = function(message) {
+            console.warn('Native prompt() intercepted: ' + message);
+            window.showRubyToast(message || 'Prompts are not supported.', 'warning');
+            return null;
+        };
+
+        window.showRubyToast = function(message, type = 'info', duration = 3500) {
+            if (!message) return;
+            let container = document.getElementById('rubyToastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'rubyToastContainer';
+                container.className = 'ruby-toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `ruby-toast ruby-toast-${type}`;
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            const icons = { success: '✓', warning: '⚠️', error: '!', info: '🩸' };
+            const icon = icons[type] || '🩸';
+            toast.innerHTML = `<span class="ruby-toast-icon">${icon}</span><span class="ruby-toast-msg"></span>`;
+            toast.querySelector('.ruby-toast-msg').textContent = String(message || '');
+            toast.onclick = () => {
+                toast.classList.add('is-leaving');
+                setTimeout(() => toast.remove(), 220);
+            };
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.classList.add('is-leaving');
+                    setTimeout(() => toast.remove(), 220);
+                }
+            }, duration);
         };
 
         function openLogoutModal(event) {
-            event.preventDefault();
-            document.getElementById('logoutModal').classList.add('is-open');
-            document.querySelector('.logout-cancel').focus();
+            if (event) event.preventDefault();
+            const m = document.getElementById('logoutModal');
+            if (m) {
+                m.classList.add('is-open');
+                document.body.classList.add('has-ruby-modal-open');
+                const cancelBtn = m.querySelector('.logout-cancel');
+                if (cancelBtn) cancelBtn.focus();
+            }
         }
         function closeLogoutModal(event) {
             if (event && event.target !== event.currentTarget) return;
-            document.getElementById('logoutModal').classList.remove('is-open');
+            const m = document.getElementById('logoutModal');
+            if (m) m.classList.remove('is-open');
+            if (!document.querySelector('.logout-modal.is-open, .app-alert.is-open')) {
+                document.body.classList.remove('has-ruby-modal-open');
+            }
         }
         function confirmLogout() { window.location.href = 'logout.php'; }
-        document.addEventListener('keydown', event => { if (event.key === 'Escape') closeLogoutModal(); });
-        let pendingAction = null;
-        function openActionConfirm(message, action) {
-            pendingAction = action;
-            document.getElementById('actionConfirmMessage').textContent = message;
-            document.getElementById('actionConfirmModal').classList.add('is-open');
-            document.querySelector('#actionConfirmModal .logout-cancel').focus();
+        
+        function openActionConfirm(message, action, options) {
+            if (typeof window.openActionConfirm === 'function' && window.openActionConfirm !== openActionConfirm) {
+                return window.openActionConfirm(message, action, options);
+            }
+            window.pendingAction = action;
+            const msgEl = document.getElementById('actionConfirmMessage');
+            if (msgEl) msgEl.textContent = message || '';
+            const modal = document.getElementById('actionConfirmModal');
+            if (modal) {
+                modal.classList.add('is-open');
+                document.body.classList.add('has-ruby-modal-open');
+                const cancelBtn = modal.querySelector('.logout-cancel');
+                if (cancelBtn) cancelBtn.focus();
+            }
         }
         function closeActionConfirm(event) {
+            if (typeof window.closeActionConfirm === 'function' && window.closeActionConfirm !== closeActionConfirm) {
+                return window.closeActionConfirm(event);
+            }
             if (event && event.target !== event.currentTarget) return;
-            pendingAction = null;
-            document.getElementById('actionConfirmModal').classList.remove('is-open');
+            window.pendingAction = null;
+            const modal = document.getElementById('actionConfirmModal');
+            if (modal) modal.classList.remove('is-open');
+            if (!document.querySelector('.logout-modal.is-open, .app-alert.is-open')) {
+                document.body.classList.remove('has-ruby-modal-open');
+            }
         }
         function runConfirmedAction() {
-            const action = pendingAction;
+            if (typeof window.runConfirmedAction === 'function' && window.runConfirmedAction !== runConfirmedAction) {
+                return window.runConfirmedAction();
+            }
+            const action = window.pendingAction;
+            window.pendingAction = null;
             closeActionConfirm();
-            if (action) action();
+            if (typeof action === 'function') action();
         }
 
         function setRequestState(containerId, type, title, detail) {
@@ -244,7 +345,7 @@ if ($res) {
                     data.forEach(req => {
                         let badgeClass = req.status==='pending'?'badge-pending':(req.status==='completed'?'badge-completed':'badge-received');
                         let urgentClass = req.is_urgent == 1 ? 'urgent-item' : '';
-                        let markReceivedBtn = req.status === 'completed' && req.requester_type === 'hospital' ? `<button class="btn btn-success btn-sm" style="margin-left:8px; width:auto; padding:4px 10px; font-size:12px;" onclick="markReceived(${parseInt(req.id)})">✓ Mark Received</button>` : '';
+                        let markReceivedBtn = req.status === 'completed' && req.requester_type === 'hospital' ? `<button class="btn btn-success btn-sm" style="min-height:38px; padding:6px 14px; font-weight:700;" onclick="markReceived(${parseInt(req.id)})">✓ Mark Received</button>` : '';
                         let locBadge = (req.latitude && req.longitude) 
                             ? `<a href="request_details.php?id=${parseInt(req.id)}" target="_blank" class="badge" style="background:#e0f2fe; color:#0369a1; text-decoration:none; margin-left:6px; font-weight:600;" title="${escapeHtml(req.location_address || 'View on Map')}">📍 Map</a>` 
                             : '';
@@ -296,17 +397,19 @@ if ($res) {
                 .then(r => r.json())
                 .then(res => {
                     if (res.status === 'error' || (res.message && res.message.includes('Error'))) {
-                        alert(res.message || 'Error acknowledging receipt.');
+                        showRubyAlert(res.message || 'Error acknowledging receipt.', 'Notice', '⚠️');
                     } else {
+                        showRubyToast('Receipt of blood units acknowledged!', 'success');
                         loadHospitalRequests();
                     }
                 })
                 .catch(err => {
-                    alert('Network error: ' + err);
+                    showRubyAlert('Network error: ' + err, 'Connection Error', '⚠️');
                     loadHospitalRequests();
                 });
             });
         }
+        window.markHospitalReceived = markReceived;
 
         loadHospitalRequests();
         // Pause polling when tab is hidden to save server and database load
@@ -366,6 +469,8 @@ if ($res) {
                 }).addTo(hospMap);
 
                 setTimeout(() => { if (hospMap) hospMap.invalidateSize(); }, 250);
+                window.addEventListener('resize', () => { if (hospMap) hospMap.invalidateSize(); });
+                window.addEventListener('orientationchange', () => { setTimeout(() => { if (hospMap) hospMap.invalidateSize(); }, 200); });
 
                 const hospIcon = L.divIcon({
                     className: 'custom-hosp-marker',
@@ -506,6 +611,6 @@ if ($res) {
             initHospMap();
         }
     </script>
-    <script src="mobile-nav.js?v=1" defer></script>
+    <script src="mobile-nav.js?v=3" defer></script>
 </body>
 </html>

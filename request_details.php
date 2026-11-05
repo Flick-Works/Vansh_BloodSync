@@ -56,7 +56,8 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blood Request #<?php echo $req['id']; ?> Location — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=8">
+    <link rel="stylesheet" href="ruby-glass.css?v=13">
+    <script src="mobile-nav.js?v=3"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
@@ -368,6 +369,8 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
                     .openPopup();
 
                 setTimeout(() => { leafletMap.invalidateSize(); }, 250);
+                window.addEventListener('resize', () => { if (leafletMap) leafletMap.invalidateSize(); });
+                window.addEventListener('orientationchange', () => { setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 200); });
             } catch(e) {
                 console.error("Leaflet map error:", e);
                 const banner = document.getElementById('mapErrorBanner');
@@ -382,6 +385,6 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
         window.scrollTo(0, 0);
     </script>
-    <script src="mobile-nav.js?v=1" defer></script>
+    <script src="mobile-nav.js?v=3" defer></script>
 </body>
 </html>

@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $validReset) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Set New Password — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=10">
+    <link rel="stylesheet" href="ruby-glass.css?v=13">
     <style>
         .auth-wrapper { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 64px); padding: 48px 24px; background: radial-gradient(circle at 15% 20%, rgba(220, 38, 38, 0.08), transparent 32%), var(--bg); }
         .auth-card { width: min(100%, 460px); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1); padding: 36px; }

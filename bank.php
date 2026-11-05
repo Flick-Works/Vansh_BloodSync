@@ -11,7 +11,8 @@ $csrfToken = generateCsrfToken();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blood Bank Dashboard — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=8">
+    <link rel="stylesheet" href="ruby-glass.css?v=13">
+    <script src="mobile-nav.js?v=3"></script>
     <style>
         body:has(.bank-dashboard) { background: var(--bg); }
         .bank-dashboard { max-width: 1320px; padding-top: 40px; padding-bottom: 56px; }
@@ -236,19 +237,19 @@ $csrfToken = generateCsrfToken();
     </div>
 
     <!-- Inventory Modal -->
-    <div id="inventoryModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
-        <div class="card animate-in" style="width: 500px; max-width: 90%; background: var(--bg); margin:auto;">
-            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; padding: 15px 24px;">
+    <div id="inventoryModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;" onclick="if(event.target===this) closeInventoryModal()">
+        <div class="card animate-in" style="width: 500px; max-width: 92%; max-height: 85vh; display: flex; flex-direction: column; background: var(--bg); margin:auto; overflow: hidden;">
+            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; padding: 15px 24px; flex-shrink: 0;">
                 <h2 style="margin:0;"><span class="card-header-icon" style="display:inline-flex;">✏️</span> Update Inventory</h2>
-                <button onclick="closeInventoryModal()" style="background:none; border:none; cursor:pointer; font-size:1.5rem; color:var(--text-muted);">&times;</button>
+                <button type="button" onclick="closeInventoryModal()" style="background:none; border:none; cursor:pointer; font-size:1.5rem; color:var(--text-muted);">&times;</button>
             </div>
-            <div class="card-body">
+            <div class="card-body" style="padding: 20px 24px; overflow-y: auto; max-height: calc(85vh - 120px);">
                 <form id="inventoryForm" onsubmit="submitInventory(event)">
-                    <div id="inventoryInputs" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div id="inventoryInputs" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                         <!-- Inputs populated via JS -->
                     </div>
                     <div style="margin-top: 24px; text-align: right;">
-                        <button type="submit" class="btn btn-primary" style="width:auto; padding:10px 24px;">Save Changes</button>
+                        <button type="submit" class="btn btn-primary" style="min-height: 44px; width:auto; padding:10px 24px;">Save Changes</button>
                     </div>
                 </form>
             </div>
@@ -256,20 +257,20 @@ $csrfToken = generateCsrfToken();
     </div>
 
     <!-- Request Approval & Notification Modal -->
-    <div id="approvalModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:1001; align-items:center; justify-content:center;">
-        <div class="card animate-in" style="width: 520px; max-width: 92%; background: var(--bg); margin:auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
-            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; padding: 16px 24px; border-bottom:1px solid var(--border);">
+    <div id="approvalModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:1001; align-items:center; justify-content:center;" onclick="if(event.target===this) closeApprovalModal()">
+        <div class="card animate-in" style="width: 520px; max-width: 92%; max-height: 85vh; display: flex; flex-direction: column; background: var(--bg); margin:auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); overflow: hidden;">
+            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; padding: 16px 24px; border-bottom:1px solid var(--border); flex-shrink: 0;">
                 <h2 style="margin:0; font-size:1.15rem; color:#15803d; display:flex; align-items:center; gap:8px;">
                     <span>🎉</span> Request Approved Successfully!
                 </h2>
-                <button onclick="closeApprovalModal()" style="background:none; border:none; cursor:pointer; font-size:1.5rem; color:var(--text-muted);">&times;</button>
+                <button type="button" onclick="closeApprovalModal()" style="background:none; border:none; cursor:pointer; font-size:1.5rem; color:var(--text-muted);">&times;</button>
             </div>
-            <div class="card-body" style="padding: 20px 24px;">
+            <div class="card-body" style="padding: 20px 24px; overflow-y: auto; max-height: calc(85vh - 120px);">
                 <div id="approvalModalBody">
                     <!-- Dynamic details populated in JS -->
                 </div>
                 <div style="margin-top: 20px; display:flex; justify-content:flex-end; gap:10px;">
-                    <button type="button" class="btn btn-outline" style="width:auto; padding:8px 18px;" onclick="closeApprovalModal()">Close</button>
+                    <button type="button" class="btn btn-outline" style="min-height: 44px; width:auto; padding:8px 22px;" onclick="closeApprovalModal()">Close</button>
                 </div>
             </div>
         </div>
@@ -288,12 +289,12 @@ $csrfToken = generateCsrfToken();
     </div>
     <div id="actionConfirmModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" onclick="closeActionConfirm(event)">
         <div class="logout-dialog" onclick="event.stopPropagation()">
-            <div class="logout-icon">!</div>
-            <h2 id="actionConfirmTitle">Confirm action</h2>
+            <div class="logout-icon" id="actionConfirmIcon">✓</div>
+            <h2 id="actionConfirmTitle">Confirm Action</h2>
             <p id="actionConfirmMessage"></p>
             <div class="logout-actions">
                 <button type="button" class="logout-cancel" onclick="closeActionConfirm()">Cancel</button>
-                <button type="button" class="logout-confirm" onclick="runConfirmedAction()">Confirm</button>
+                <button type="button" class="logout-confirm" id="actionConfirmBtn" onclick="runConfirmedAction()">✓ Confirm</button>
             </div>
         </div>
     </div>
@@ -313,44 +314,145 @@ $csrfToken = generateCsrfToken();
                 .replace(/'/g,  '&#039;');
         }
 
-        window.alert = function(message) {
+        // In-UI Ruby Glass Alert Modal (Replaces native browser alert on all platforms)
+        window.showRubyAlert = function(message, title, icon, onOk) {
+            document.querySelectorAll('.app-alert').forEach(a => a.remove());
+
             const overlay = document.createElement('div');
-            overlay.className = 'app-alert';
-            overlay.innerHTML = `<div class="app-alert-dialog"><div class="app-alert-icon">!</div><h2>BloodSync Notice</h2><p></p><button type="button">Got it</button></div>`;
-            overlay.querySelector('p').textContent = message;
-            overlay.querySelector('button').onclick = () => overlay.remove();
-            overlay.onclick = event => { if (event.target === overlay) overlay.remove(); };
+            overlay.className = 'app-alert ruby-glass-alert is-open';
+            overlay.setAttribute('role', 'alertdialog');
+            overlay.setAttribute('aria-modal', 'true');
+            const alertIcon = icon || '🩸';
+            const alertTitle = title || 'BloodSync Notice';
+            overlay.innerHTML = `
+                <div class="app-alert-dialog" onclick="event.stopPropagation()">
+                    <div class="app-alert-icon">${alertIcon}</div>
+                    <h2>${escapeHtml(alertTitle)}</h2>
+                    <p></p>
+                    <div style="margin-top:16px;">
+                        <button type="button" class="btn btn-primary app-alert-btn">Got it</button>
+                    </div>
+                </div>
+            `;
+            overlay.querySelector('p').textContent = String(message !== undefined && message !== null ? message : '');
+            
+            function dismiss() {
+                overlay.remove();
+                if (typeof onOk === 'function') onOk();
+            }
+
+            const btn = overlay.querySelector('.app-alert-btn');
+            btn.onclick = dismiss;
+            overlay.onclick = (e) => { if (e.target === overlay) dismiss(); };
             document.body.appendChild(overlay);
-            overlay.querySelector('button').focus();
+            btn.focus();
+        };
+
+        window.alert = function(message) {
+            window.showRubyAlert(message);
+        };
+
+        window.confirm = function(message, onConfirm) {
+            console.warn('Native confirm() intercepted to prevent Android system popup: ' + message);
+            if (typeof onConfirm === 'function') {
+                openActionConfirm(message, onConfirm);
+            } else {
+                openActionConfirm(message, null);
+            }
+            return false;
+        };
+
+        window.prompt = function(message) {
+            console.warn('Native prompt() intercepted: ' + message);
+            window.showRubyToast(message || 'Prompts are not supported.', 'warning');
+            return null;
+        };
+
+        window.showRubyToast = function(message, type = 'info', duration = 3500) {
+            if (!message) return;
+            let container = document.getElementById('rubyToastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'rubyToastContainer';
+                container.className = 'ruby-toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `ruby-toast ruby-toast-${type}`;
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            const icons = { success: '✓', warning: '⚠️', error: '!', info: '🩸' };
+            const icon = icons[type] || '🩸';
+            toast.innerHTML = `<span class="ruby-toast-icon">${icon}</span><span class="ruby-toast-msg"></span>`;
+            toast.querySelector('.ruby-toast-msg').textContent = String(message || '');
+            toast.onclick = () => {
+                toast.classList.add('is-leaving');
+                setTimeout(() => toast.remove(), 220);
+            };
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.classList.add('is-leaving');
+                    setTimeout(() => toast.remove(), 220);
+                }
+            }, duration);
         };
 
         function openLogoutModal(event) {
-            event.preventDefault();
-            document.getElementById('logoutModal').classList.add('is-open');
-            document.querySelector('.logout-cancel').focus();
+            if (event) event.preventDefault();
+            const m = document.getElementById('logoutModal');
+            if (m) {
+                m.classList.add('is-open');
+                document.body.classList.add('has-ruby-modal-open');
+                const cancelBtn = m.querySelector('.logout-cancel');
+                if (cancelBtn) cancelBtn.focus();
+            }
         }
         function closeLogoutModal(event) {
             if (event && event.target !== event.currentTarget) return;
-            document.getElementById('logoutModal').classList.remove('is-open');
+            const m = document.getElementById('logoutModal');
+            if (m) m.classList.remove('is-open');
+            if (!document.querySelector('.logout-modal.is-open, .app-alert.is-open')) {
+                document.body.classList.remove('has-ruby-modal-open');
+            }
         }
         function confirmLogout() { window.location.href = 'logout.php'; }
-        document.addEventListener('keydown', event => { if (event.key === 'Escape') closeLogoutModal(); });
-        let pendingAction = null;
-        function openActionConfirm(message, action) {
-            pendingAction = action;
-            document.getElementById('actionConfirmMessage').textContent = message;
-            document.getElementById('actionConfirmModal').classList.add('is-open');
-            document.querySelector('#actionConfirmModal .logout-cancel').focus();
+        
+        function openActionConfirm(message, action, options) {
+            if (typeof window.openActionConfirm === 'function' && window.openActionConfirm !== openActionConfirm) {
+                return window.openActionConfirm(message, action, options);
+            }
+            window.pendingAction = action;
+            const msgEl = document.getElementById('actionConfirmMessage');
+            if (msgEl) msgEl.textContent = message || '';
+            const modal = document.getElementById('actionConfirmModal');
+            if (modal) {
+                modal.classList.add('is-open');
+                document.body.classList.add('has-ruby-modal-open');
+                const cancelBtn = modal.querySelector('.logout-cancel');
+                if (cancelBtn) cancelBtn.focus();
+            }
         }
         function closeActionConfirm(event) {
+            if (typeof window.closeActionConfirm === 'function' && window.closeActionConfirm !== closeActionConfirm) {
+                return window.closeActionConfirm(event);
+            }
             if (event && event.target !== event.currentTarget) return;
-            pendingAction = null;
-            document.getElementById('actionConfirmModal').classList.remove('is-open');
+            window.pendingAction = null;
+            const modal = document.getElementById('actionConfirmModal');
+            if (modal) modal.classList.remove('is-open');
+            if (!document.querySelector('.logout-modal.is-open, .app-alert.is-open')) {
+                document.body.classList.remove('has-ruby-modal-open');
+            }
         }
         function runConfirmedAction() {
-            const action = pendingAction;
+            if (typeof window.runConfirmedAction === 'function' && window.runConfirmedAction !== runConfirmedAction) {
+                return window.runConfirmedAction();
+            }
+            const action = window.pendingAction;
+            window.pendingAction = null;
             closeActionConfirm();
-            if (action) action();
+            if (typeof action === 'function') action();
         }
 
         let allRequests = [];
@@ -501,17 +603,17 @@ $csrfToken = generateCsrfToken();
 
                 if (d.status === 'pending') {
                     let msg = encodeURIComponent(`Hi ${d.name}, we received your pledge to donate blood at ${bankName}. Please visit us soon! 🩸`);
-                    let waBtn = d.phone ? `<a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="display:inline-flex; align-items:center; background-color:#25D366; color:white; border-radius:12px; padding:2px 8px; text-decoration:none; font-size:10px; font-weight:bold;">${waLogo}WhatsApp</a>` : '';
+                    let waBtn = d.phone ? `<a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="display:inline-flex; align-items:center; background-color:#25D366; color:white; border-radius:999px; padding:4px 10px; text-decoration:none; font-size:11px; font-weight:700; min-height:30px;">${waLogo}WhatsApp</a>` : '';
                     let phoneText = d.phone ? `<span style="white-space:nowrap; color:var(--text-secondary);">📱 ${escapeHtml(d.phone)}</span>` : '';
-                    let statusHtml = `<div class="list-item-right"><span class="units-pill">${escapeHtml(String(d.units))} units</span><button class="btn btn-success btn-sm" style="width:auto; margin-top: 4px;" onclick="confirmDonation(${d.id})">Confirm</button></div>`;
-                    let metaInfo = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px; margin-top:4px;">${phoneText} ${waBtn} <span style="white-space:nowrap; color:var(--text-muted);">· ${escapeHtml(d.created_at)}</span></div>`;
+                    let statusHtml = `<div class="list-item-right"><span class="units-pill">${escapeHtml(String(d.units))} units</span><button class="btn btn-success btn-sm" style="min-height:38px; padding:6px 14px; font-weight:700;" onclick="confirmDonation(${d.id})">Confirm</button></div>`;
+                    let metaInfo = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-size:13px; margin-top:4px;">${phoneText} ${waBtn} <span style="white-space:nowrap; color:var(--text-muted);">· ${escapeHtml(d.created_at)}</span></div>`;
                     pendingHtml += `<div class="list-item"><div class="list-item-left"><div class="blood-badge blood-badge-default">${escapeHtml(d.blood_type)}</div><div class="list-item-info"><h4 style="margin-bottom:0;">${escapeHtml(d.name)}</h4>${metaInfo}</div></div>${statusHtml}</div>`;
                 } else {
                     let msg = encodeURIComponent(`Dear ${d.name}, thank you for donating blood at ${bankName}! Your contribution saves lives. 🩸 You can now download your Official Certificate of Appreciation from your BloodSync dashboard!`);
-                    let waBtn = d.phone ? `<a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="display:inline-flex; align-items:center; background-color:#25D366; color:white; border-radius:12px; padding:2px 8px; text-decoration:none; font-size:10px; font-weight:bold;">${waLogo}WhatsApp</a>` : '';
+                    let waBtn = d.phone ? `<a href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank" style="display:inline-flex; align-items:center; background-color:#25D366; color:white; border-radius:999px; padding:4px 10px; text-decoration:none; font-size:11px; font-weight:700; min-height:30px;">${waLogo}WhatsApp</a>` : '';
                     let phoneText = d.phone ? `<span style="white-space:nowrap; color:var(--text-secondary);">📱 ${escapeHtml(d.phone)}</span>` : '';
                     let statusHtml = `<div class="list-item-right"><span class="badge badge-success">+${escapeHtml(String(d.units))} units</span></div>`;
-                    let metaInfo = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px; margin-top:4px;">${phoneText} ${waBtn} <span style="white-space:nowrap; color:var(--text-muted);">· ${escapeHtml(d.created_at)}</span></div>`;
+                    let metaInfo = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-size:13px; margin-top:4px;">${phoneText} ${waBtn} <span style="white-space:nowrap; color:var(--text-muted);">· ${escapeHtml(d.created_at)}</span></div>`;
                     completedHtml += `<div class="list-item"><div class="list-item-left"><div class="blood-badge blood-badge-default">${escapeHtml(d.blood_type)}</div><div class="list-item-info"><h4 style="margin-bottom:0;">${escapeHtml(d.name)}</h4>${metaInfo}</div></div>${statusHtml}</div>`;
                 }
             });
@@ -538,7 +640,7 @@ $csrfToken = generateCsrfToken();
                     : '';
                 let locText = req.location_address ? ` · 📍 <span style="color:var(--text-secondary);">${escapeHtml(req.location_address)}</span>` : '';
                 
-                let itemHtml = `<div class="list-item ${req.is_urgent==1?'urgent-item':''}"><div class="list-item-left"><div class="blood-badge blood-badge-default">${escapeHtml(req.blood_type)}</div><div class="list-item-info"><h4>${escapeHtml(req.requester_name)} ${req.is_urgent==1?'<span class="badge badge-urgent">URGENT</span>':''}</h4><p>${escapeHtml(req.requester_type.toUpperCase())} · ${waLink} · ${escapeHtml(req.created_at)}${locText}</p></div></div><div class="list-item-right"><span class="units-pill">${escapeHtml(String(req.units))} units</span><span class="badge ${badgeClass}">${escapeHtml(req.status)}</span>${locBadge}${req.status==='pending'?`<button class="btn btn-success btn-sm" style="width:auto;" onclick="markCompleted(${req.id},'${escapeHtml(req.blood_type)}',${req.units})">Approve</button>`:''}</div></div>`;
+                let itemHtml = `<div class="list-item ${req.is_urgent==1?'urgent-item':''}"><div class="list-item-left"><div class="blood-badge blood-badge-default">${escapeHtml(req.blood_type)}</div><div class="list-item-info"><h4>${escapeHtml(req.requester_name)} ${req.is_urgent==1?'<span class="badge badge-urgent">URGENT</span>':''}</h4><p>${escapeHtml(req.requester_type.toUpperCase())} · ${waLink} · ${escapeHtml(req.created_at)}${locText}</p></div></div><div class="list-item-right"><span class="units-pill">${escapeHtml(String(req.units))} units</span><span class="badge ${badgeClass}">${escapeHtml(req.status)}</span>${locBadge}${req.status==='pending'?`<button class="btn btn-success btn-sm" style="min-height:38px; padding:6px 14px; font-weight:700;" onclick="markCompleted(${req.id},'${escapeHtml(req.blood_type)}',${req.units})">Approve</button>`:''}</div></div>`;
                 
                 if (req.status === 'pending') {
                     pendingHtml += itemHtml;
@@ -562,7 +664,7 @@ $csrfToken = generateCsrfToken();
             .then(r => r.json())
             .then(res => {
                 if(res.status === 'error' || (res.message && res.message.includes('Error'))) {
-                    alert(res.message || 'Error processing approval.');
+                    showRubyAlert(res.message || 'Error processing approval.', 'Approval Error', '⚠️');
                 } else {
                     loadData();
                     showApprovalModal(res, bloodType, units);
@@ -570,6 +672,7 @@ $csrfToken = generateCsrfToken();
             })
             .catch(err => {
                 console.error("markCompleted parse error:", err);
+                showRubyAlert('Network error processing approval: ' + err, 'Approval Error', '⚠️');
                 loadData();
             });
             });
@@ -653,8 +756,15 @@ $csrfToken = generateCsrfToken();
                     body:`donation_id=${id}&action=confirm&csrf_token=${encodeURIComponent(CSRF_TOKEN)}` 
                 })
                 .then(r=>r.json()).then(d => { 
-                    if(!d.success) alert(d.error || 'Unknown error'); 
-                    else loadData(); 
+                    if(!d.success) showRubyAlert(d.error || 'Unknown error', 'Donation Error', '⚠️'); 
+                    else {
+                        showRubyToast('Donation confirmed successfully!', 'success');
+                        loadData(); 
+                    }
+                })
+                .catch(err => {
+                    console.error("confirmDonation error:", err);
+                    showRubyAlert('Network error confirming donation: ' + err, 'Connection Error', '⚠️');
                 });
             });
         }
@@ -690,11 +800,12 @@ $csrfToken = generateCsrfToken();
             }).then(r=>r.json()).then(res => {
                 if(res.success) {
                     closeInventoryModal();
+                    showRubyToast('Inventory updated successfully!', 'success');
                     loadData();
                 } else {
-                    alert('Error updating inventory: ' + (res.error || 'Unknown error'));
+                    showRubyAlert('Error updating inventory: ' + (res.error || 'Unknown error'), 'Inventory Error', '⚠️');
                 }
-            }).catch(e => alert('Error: ' + e));
+            }).catch(e => showRubyAlert('Error: ' + e, 'Error', '⚠️'));
         }
 
         loadData();
@@ -706,6 +817,6 @@ $csrfToken = generateCsrfToken();
             if (document.visibilityState === 'visible') loadData();
         }, 10000);
     </script>
-    <script src="mobile-nav.js?v=1" defer></script>
+    <script src="mobile-nav.js?v=3" defer></script>
 </body>
 </html>

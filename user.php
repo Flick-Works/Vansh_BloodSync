@@ -29,7 +29,8 @@ sort($cities);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Portal — BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=10">
+    <link rel="stylesheet" href="ruby-glass.css?v=13">
+    <script src="mobile-nav.js?v=3"></script>
     <!-- jQuery and Select2 -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -489,13 +490,13 @@ sort($cities);
                         <div class="form-group" style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
                                 <label class="form-label" style="margin-bottom:0;">📍 Emergency Location</label>
-                                <button type="button" class="btn btn-sm btn-outline" id="btnUserCurrentLoc" onclick="getUserCurrentLocation()" style="width:auto; padding:5px 12px; font-size:11px; display:inline-flex; align-items:center; gap:4px; font-weight:600;">
+                                <button type="button" class="btn btn-sm btn-outline" id="btnUserCurrentLoc" onclick="getUserCurrentLocation()" style="min-height:38px; padding:6px 14px; font-size:12px; display:inline-flex; align-items:center; gap:6px; font-weight:700;">
                                     🎯 Use My Current Location
                                 </button>
                             </div>
                             <div style="margin-bottom:8px;">
                                 <div class="search-field">
-                                    <input type="text" id="user_loc_search" class="form-input" placeholder="Search hospital, area, landmark, or address in Gujarat...">
+                                    <input type="text" id="user_loc_search" class="form-input" placeholder="Search area, hospital, or address in Gujarat...">
                                 </div>
                             </div>
                             <div id="userMapContainer" style="width:100%; height:250px; border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; position:relative; background:#f1f5f9;">
@@ -559,31 +560,31 @@ sort($cities);
 
     <div id="actionConfirmModal" class="logout-modal" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" onclick="closeActionConfirm(event)">
         <div class="logout-dialog" onclick="event.stopPropagation()">
-            <div class="logout-icon" style="background:rgba(22,163,74,0.12); color:#16a34a;">✓</div>
+            <div class="logout-icon" id="actionConfirmIcon" style="background:rgba(22,163,74,0.12); color:#16a34a;">✓</div>
             <h2 id="actionConfirmTitle">Confirm Action</h2>
             <p id="actionConfirmMessage">Confirm that you have collected/received these blood units?</p>
             <div class="logout-actions">
                 <button type="button" class="logout-cancel" onclick="closeActionConfirm()">Cancel</button>
-                <button type="button" class="logout-confirm" style="background:#16a34a; box-shadow:0 6px 14px rgba(22,163,74,0.25);" onclick="runConfirmedAction()">✓ Confirm</button>
+                <button type="button" class="logout-confirm" id="actionConfirmBtn" style="background:#16a34a !important; box-shadow:0 6px 14px rgba(22,163,74,0.25) !important;" onclick="runConfirmedAction()">✓ Confirm</button>
             </div>
         </div>
     </div>
 
     <!-- Receiver SMS & Email Details Modal -->
-    <div id="userNotifModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:1001; align-items:center; justify-content:center;">
-        <div class="card animate-in" style="width: 540px; max-width: 92%; background: var(--bg); margin:auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);">
-            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; padding: 16px 24px; border-bottom:1px solid var(--border);">
+    <div id="userNotifModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:1001; align-items:center; justify-content:center;" onclick="if(event.target===this) closeUserNotifModal()">
+        <div class="card animate-in" style="width: 540px; max-width: 92%; max-height: 85vh; display: flex; flex-direction: column; background: var(--bg); margin:auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); overflow: hidden;">
+            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; padding: 16px 24px; border-bottom:1px solid var(--border); flex-shrink: 0;">
                 <h2 style="margin:0; font-size:1.15rem; color:#15803d; display:flex; align-items:center; gap:8px;">
                     <span>📱</span> Official Approval Notice (SMS & Email)
                 </h2>
-                <button onclick="closeUserNotifModal()" style="background:none; border:none; cursor:pointer; font-size:1.5rem; color:var(--text-muted);">&times;</button>
+                <button type="button" onclick="closeUserNotifModal()" style="background:none; border:none; cursor:pointer; font-size:1.5rem; color:var(--text-muted);">&times;</button>
             </div>
-            <div class="card-body" style="padding: 20px 24px;">
+            <div class="card-body" style="padding: 20px 24px; overflow-y: auto; max-height: calc(85vh - 120px);">
                 <div id="userNotifModalBody">
                     <!-- Populated dynamically via JS -->
                 </div>
                 <div style="margin-top: 20px; display:flex; justify-content:flex-end; gap:10px;">
-                    <button type="button" class="btn btn-outline" style="width:auto; padding:8px 18px;" onclick="closeUserNotifModal()">Close</button>
+                    <button type="button" class="btn btn-outline" style="min-height: 44px; width:auto; padding:8px 22px;" onclick="closeUserNotifModal()">Close</button>
                 </div>
             </div>
         </div>
@@ -604,53 +605,152 @@ sort($cities);
                 .replace(/'/g, '&#039;');
         }
 
-        window.alert = function(message) {
+        // In-UI Ruby Glass Alert Modal (Replaces native browser alert on all platforms)
+        window.showRubyAlert = function(message, title, icon, onOk) {
+            document.querySelectorAll('.app-alert').forEach(a => a.remove());
+
             const overlay = document.createElement('div');
-            overlay.className = 'app-alert';
-            overlay.innerHTML = `<div class="app-alert-dialog"><div class="app-alert-icon">!</div><h2>BloodSync Notice</h2><p></p><button type="button">Got it</button></div>`;
-            overlay.querySelector('p').textContent = message;
-            overlay.querySelector('button').onclick = () => overlay.remove();
-            overlay.onclick = event => { if (event.target === overlay) overlay.remove(); };
+            overlay.className = 'app-alert ruby-glass-alert is-open';
+            overlay.setAttribute('role', 'alertdialog');
+            overlay.setAttribute('aria-modal', 'true');
+            const alertIcon = icon || '🩸';
+            const alertTitle = title || 'BloodSync Notice';
+            overlay.innerHTML = `
+                <div class="app-alert-dialog" onclick="event.stopPropagation()">
+                    <div class="app-alert-icon">${alertIcon}</div>
+                    <h2>${escapeHtml(alertTitle)}</h2>
+                    <p></p>
+                    <div style="margin-top:16px;">
+                        <button type="button" class="btn btn-primary app-alert-btn">Got it</button>
+                    </div>
+                </div>
+            `;
+            overlay.querySelector('p').textContent = String(message !== undefined && message !== null ? message : '');
+            
+            function dismiss() {
+                overlay.remove();
+                if (typeof onOk === 'function') onOk();
+            }
+
+            const btn = overlay.querySelector('.app-alert-btn');
+            btn.onclick = dismiss;
+            overlay.onclick = (e) => { if (e.target === overlay) dismiss(); };
             document.body.appendChild(overlay);
-            overlay.querySelector('button').focus();
+            btn.focus();
+        };
+
+        window.alert = function(message) {
+            window.showRubyAlert(message);
+        };
+
+        window.confirm = function(message, onConfirm) {
+            console.warn('Native confirm() intercepted to prevent Android system popup: ' + message);
+            if (typeof onConfirm === 'function') {
+                openActionConfirm(message, onConfirm);
+            } else {
+                openActionConfirm(message, null);
+            }
+            return false;
+        };
+
+        window.prompt = function(message) {
+            console.warn('Native prompt() intercepted: ' + message);
+            window.showRubyToast(message || 'Prompts are not supported.', 'warning');
+            return null;
+        };
+
+        window.showRubyToast = function(message, type = 'info', duration = 3500) {
+            if (!message) return;
+            let container = document.getElementById('rubyToastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'rubyToastContainer';
+                container.className = 'ruby-toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `ruby-toast ruby-toast-${type}`;
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            const icons = { success: '✓', warning: '⚠️', error: '!', info: '🩸' };
+            const icon = icons[type] || '🩸';
+            toast.innerHTML = `<span class="ruby-toast-icon">${icon}</span><span class="ruby-toast-msg"></span>`;
+            toast.querySelector('.ruby-toast-msg').textContent = String(message || '');
+            toast.onclick = () => {
+                toast.classList.add('is-leaving');
+                setTimeout(() => toast.remove(), 220);
+            };
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.classList.add('is-leaving');
+                    setTimeout(() => toast.remove(), 220);
+                }
+            }, duration);
         };
 
         function openLogoutModal(event) {
-            event.preventDefault();
-            document.getElementById('logoutModal').classList.add('is-open');
-            document.querySelector('.logout-cancel').focus({ preventScroll: true });
+            if (event) event.preventDefault();
+            const m = document.getElementById('logoutModal');
+            if (m) {
+                m.classList.add('is-open');
+                document.body.classList.add('has-ruby-modal-open');
+                const cancelBtn = m.querySelector('.logout-cancel');
+                if (cancelBtn) cancelBtn.focus({ preventScroll: true });
+            }
         }
 
         function closeLogoutModal(event) {
             if (event && event.target !== event.currentTarget) return;
-            document.getElementById('logoutModal').classList.remove('is-open');
+            const m = document.getElementById('logoutModal');
+            if (m) m.classList.remove('is-open');
+            if (!document.querySelector('.logout-modal.is-open, .app-alert.is-open')) {
+                document.body.classList.remove('has-ruby-modal-open');
+            }
         }
 
         function confirmLogout() {
             window.location.href = 'logout.php';
         }
 
-                let pendingAction = null;
-        function openActionConfirm(message, action) {
-            pendingAction = action;
-            document.getElementById('actionConfirmMessage').textContent = message;
-            document.getElementById('actionConfirmModal').classList.add('is-open');
-            document.querySelector('#actionConfirmModal .logout-cancel').focus();
-        }
-        function closeActionConfirm(event) {
-            if (event && event.target !== event.currentTarget) return;
-            pendingAction = null;
-            document.getElementById('actionConfirmModal').classList.remove('is-open');
-        }
-        function runConfirmedAction() {
-            const action = pendingAction;
-            closeActionConfirm();
-            if (action) action();
+        function openActionConfirm(message, action, options) {
+            if (typeof window.openActionConfirm === 'function' && window.openActionConfirm !== openActionConfirm) {
+                return window.openActionConfirm(message, action, options);
+            }
+            window.pendingAction = action;
+            const msgEl = document.getElementById('actionConfirmMessage');
+            if (msgEl) msgEl.textContent = message || '';
+            const modal = document.getElementById('actionConfirmModal');
+            if (modal) {
+                modal.classList.add('is-open');
+                document.body.classList.add('has-ruby-modal-open');
+                const cancelBtn = modal.querySelector('.logout-cancel');
+                if (cancelBtn) cancelBtn.focus();
+            }
         }
 
-document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') { closeLogoutModal(); closeActionConfirm(); }
-        });
+        function closeActionConfirm(event) {
+            if (typeof window.closeActionConfirm === 'function' && window.closeActionConfirm !== closeActionConfirm) {
+                return window.closeActionConfirm(event);
+            }
+            if (event && event.target !== event.currentTarget) return;
+            window.pendingAction = null;
+            const modal = document.getElementById('actionConfirmModal');
+            if (modal) modal.classList.remove('is-open');
+            if (!document.querySelector('.logout-modal.is-open, .app-alert.is-open')) {
+                document.body.classList.remove('has-ruby-modal-open');
+            }
+        }
+
+        function runConfirmedAction() {
+            if (typeof window.runConfirmedAction === 'function' && window.runConfirmedAction !== runConfirmedAction) {
+                return window.runConfirmedAction();
+            }
+            const action = window.pendingAction;
+            window.pendingAction = null;
+            closeActionConfirm();
+            if (typeof action === 'function') action();
+        }
 
         // Dismiss banner permanently function
         window.dismissBanner = function(reqId) {
@@ -674,11 +774,11 @@ document.addEventListener('keydown', function(event) {
             let lng = document.getElementById('req_lng').value;
             
             if(!blood || !units) {
-                alert("Please select Blood Type Needed and Units Needed.");
+                showRubyToast("Please select Blood Type Needed and Units Needed.", "warning");
                 return;
             }
             if(!city && (!lat || !lng)) {
-                alert("Please either select a City or pin your emergency location on the map.");
+                showRubyToast("Please select a City or pin your emergency location on the map.", "warning");
                 return;
             }
             
@@ -697,7 +797,7 @@ document.addEventListener('keydown', function(event) {
                 
                 if(!Array.isArray(data) || data.length === 0) {
                     let locDesc = city ? city : (lat ? "your pinned location" : "the selected area");
-                    alert("No centers near " + locDesc + " currently have " + units + " units of " + blood + " (or medically compatible groups).");
+                    showRubyAlert("No centers near " + locDesc + " currently have " + units + " units of " + blood + " (or medically compatible groups).", "Blood Availability", "🩸");
                     document.getElementById('centersResult').style.display = 'none';
                     return;
                 }
@@ -720,13 +820,13 @@ document.addEventListener('keydown', function(event) {
             })
             .catch(err => {
                 console.error("Availability search error:", err);
-                alert("Could not check availability. Please check your network connection and try again.");
+                showRubyAlert("Could not check availability. Please check your network connection and try again.", "Connection Error", "⚠️");
             });
         }
         
         function submitRequestForm() {
             let centerId = document.getElementById('req_center').value;
-            if(!centerId) { alert("Please choose a center from the available list."); return; }
+            if(!centerId) { showRubyToast("Please choose a center from the available list.", "warning"); return; }
             
             let selectedOption = $('#req_center').find(':selected');
             let matchedBlood = selectedOption.attr('data-blood') || document.getElementById('req_blood').value;
@@ -946,13 +1046,15 @@ document.addEventListener('keydown', function(event) {
             .then(r => r.json())
             .then(res => {
                 if (res.status === 'success') {
+                    showRubyToast('Receipt acknowledged successfully!', 'success');
                     loadMyData();
                 } else {
-                    alert(res.message || 'Error acknowledging receipt.');
+                    showRubyAlert(res.message || 'Error acknowledging receipt.', 'Notice', '⚠️');
                 }
             })
             .catch(err => {
-                console.error(err);
+                console.error("Receipt acknowledgment error:", err);
+                showRubyAlert('Network error acknowledging receipt: ' + err, 'Connection Error', '⚠️');
                 loadMyData();
             });
             });
@@ -970,10 +1072,6 @@ document.addEventListener('keydown', function(event) {
             if (document.visibilityState === 'visible') loadMyData();
         }, 10000);
 
-        // Request browser notification permission once
-        if ("Notification" in window && Notification.permission === "default") {
-            Notification.requestPermission();
-        }
 
         function openUserNotifDetails(reqId) {
             fetch('get_my_notifications.php')
@@ -1048,7 +1146,7 @@ document.addEventListener('keydown', function(event) {
                 })
                 .catch(err => {
                     console.error("Error loading notification details:", err);
-                    alert("Could not load notification details.");
+                    showRubyAlert("Could not load notification details.", "Notice", "⚠️");
                 });
         }
 
@@ -1106,6 +1204,8 @@ document.addEventListener('keydown', function(event) {
                 }).addTo(userMap);
 
                 setTimeout(() => { if (userMap) userMap.invalidateSize(); }, 300);
+                window.addEventListener('resize', () => { if (userMap) userMap.invalidateSize(); });
+                window.addEventListener('orientationchange', () => { setTimeout(() => { if (userMap) userMap.invalidateSize(); }, 200); });
 
                 // Map Click Event: Pinpoint emergency spot
                 userMap.on('click', function(e) {
@@ -1234,6 +1334,7 @@ document.addEventListener('keydown', function(event) {
                 btn.innerHTML = "🎯 Use My Current Location";
                 btn.disabled = false;
                 showUserLocNotice("⚠️ Your browser does not support precise location. Please select a point on the map.", "#fff7ed", "#c2410c");
+                showRubyToast("Geolocation not supported by browser. Please pin on map.", "warning");
                 return;
             }
 
@@ -1248,6 +1349,7 @@ document.addEventListener('keydown', function(event) {
 
                     applyRealLocation(lat, lng, `Device Location (~${acc}m accuracy)`);
                     showUserLocNotice(`🎯 <strong>Actual device location detected!</strong> Accuracy: ~${acc}m. Showing nearby blood banks below.`, "#f0fdf4", "#15803d");
+                    showRubyToast("Actual device location detected!", "success");
                 },
                 function(err) {
                     console.warn("Precise browser location was unavailable.", err);
@@ -1257,6 +1359,7 @@ document.addEventListener('keydown', function(event) {
                     btn.innerHTML = "🎯 Use My Current Location";
                     btn.disabled = false;
                     showUserLocNotice(`⚠️ ${reason} Please select your location directly on the map.`, "#fff7ed", "#c2410c");
+                    showRubyToast(reason + " Please tap map.", "warning");
                 },
                 { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 }
             );
@@ -1324,15 +1427,15 @@ document.addEventListener('keydown', function(event) {
                             : `<span style="color:#dc2626; font-weight:600;">Low stock</span>`;
 
                         listHtml += `
-                            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:white; border:1px solid #e2e8f0; border-radius:6px; font-size:12px;">
-                                <div>
-                                    <div style="font-weight:600; color:#0f172a;">${escapeHtml(c.name)}</div>
-                                    <div style="color:#64748b; font-size:11px;">
-                                        📍 <strong style="color:#0284c7;">${escapeHtml(String(c.distance_km))} km away</strong> · ${escapeHtml(c.city)} · 📞 ${escapeHtml(c.phone || '')}
+                            <div class="nearby-bank-card">
+                                <div class="nearby-bank-info">
+                                    <div class="nearby-bank-name">${escapeHtml(c.name)}</div>
+                                    <div class="nearby-bank-meta">
+                                        📍 <strong style="color:#0284c7;">${escapeHtml(String(c.distance_km))} km away</strong> · ${escapeHtml(c.city)} · 📞 <a href="tel:${escapeHtml(c.phone || '')}">${escapeHtml(c.phone || '')}</a>
                                     </div>
                                     <div style="font-size:11px; margin-top:2px;">${stockBadge}</div>
                                 </div>
-                                <button type="button" class="btn btn-sm btn-outline" style="width:auto; padding:4px 10px; font-size:11px; font-weight:600; white-space:nowrap;" onclick="selectNearbyCenter(${parseInt(c.id)}, '${encodeURIComponent(c.name)}', '${encodeURIComponent(c.city)}', '${encodeURIComponent(c.matched_blood_type || '')}')">
+                                <button type="button" class="btn btn-sm btn-outline nearby-bank-select-btn" onclick="selectNearbyCenter(${parseInt(c.id)}, '${encodeURIComponent(c.name)}', '${encodeURIComponent(c.city)}', '${encodeURIComponent(c.matched_blood_type || '')}')">
                                     Select
                                 </button>
                             </div>
@@ -1385,6 +1488,6 @@ document.addEventListener('keydown', function(event) {
         }
 
     </script>
-    <script src="mobile-nav.js?v=1" defer></script>
+    <script src="mobile-nav.js?v=3" defer></script>
 </body>
 </html>
