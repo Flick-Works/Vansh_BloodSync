@@ -38,7 +38,7 @@ function getDashboardLink($role) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Find Blood Centers â€” BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=14">
+    <link rel="stylesheet" href="ruby-glass.css?v=15">
     <script src="mobile-nav.js?v=3"></script>
     <style>
         .centers-hero-card {
@@ -721,5 +721,12 @@ function getDashboardLink($role) {
         loadCenters();
     </script>
     <script src="mobile-nav.js?v=3" defer></script>
+    <footer class="bloodsync-footer">
+        <div class="bloodsync-footer-pill">
+            <span>Made with ?? by <strong>Vansh</strong></span>
+            <span>·</span>
+            <a href="https://github.com/Flick-Works" target="_blank" rel="noopener noreferrer">GitHub @Flick-Works</a>
+        </div>
+    </footer>
 </body>
 </html>

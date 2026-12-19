@@ -56,7 +56,7 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blood Request #<?php echo $req['id']; ?> Location â€” BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=14">
+    <link rel="stylesheet" href="ruby-glass.css?v=15">
     <script src="mobile-nav.js?v=3"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -386,5 +386,12 @@ $directionsUrl = $hasCoordinates ? "https://www.google.com/maps/dir/?api=1&desti
         window.scrollTo(0, 0);
     </script>
     <script src="mobile-nav.js?v=3" defer></script>
+    <footer class="bloodsync-footer">
+        <div class="bloodsync-footer-pill">
+            <span>Made with ?? by <strong>Vansh</strong></span>
+            <span>·</span>
+            <a href="https://github.com/Flick-Works" target="_blank" rel="noopener noreferrer">GitHub @Flick-Works</a>
+        </div>
+    </footer>
 </body>
 </html>

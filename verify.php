@@ -45,7 +45,7 @@ if (!empty($certInput)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verify Blood Donation Certificate â€” BloodSync</title>
     <link rel="stylesheet" href="style.css?v=20261101-ruby-glass-v2">
-    <link rel="stylesheet" href="ruby-glass.css?v=14">
+    <link rel="stylesheet" href="ruby-glass.css?v=15">
     <style>
         .verify-wrapper {
             min-height: calc(100vh - 70px);
@@ -204,6 +204,13 @@ if (!empty($certInput)) {
             <?php endif; ?>
         </div>
     </div>
+    <footer class="bloodsync-footer">
+        <div class="bloodsync-footer-pill">
+            <span>Made with ?? by <strong>Vansh</strong></span>
+            <span>·</span>
+            <a href="https://github.com/Flick-Works" target="_blank" rel="noopener noreferrer">GitHub @Flick-Works</a>
+        </div>
+    </footer>
 </body>
 </html>
 

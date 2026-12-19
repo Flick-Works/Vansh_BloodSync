@@ -1633,3 +1633,38 @@ body.has-ruby-modal-open {
         justify-content: center !important;
     }
 }
+
+/* Global Attribution Footer */
+.bloodsync-footer {
+    width: 100%;
+    padding: 20px 16px 26px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-muted, #83797a);
+    position: relative;
+    z-index: 2;
+}
+.bloodsync-footer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 24px rgba(76, 43, 47, 0.08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+.bloodsync-footer a {
+    color: var(--primary, #bf203b);
+    font-weight: 700;
+    text-decoration: none;
+    transition: opacity 0.18s ease;
+}
+.bloodsync-footer a:hover {
+    text-decoration: underline;
+    opacity: 0.85;
+}

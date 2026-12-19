@@ -19,7 +19,7 @@ if ($res) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hospital Portal â€” BloodSync</title>
-    <link rel="stylesheet" href="ruby-glass.css?v=14">
+    <link rel="stylesheet" href="ruby-glass.css?v=15">
     <script src="mobile-nav.js?v=3"></script>
     <!-- Leaflet OpenStreetMap (100% Free, Zero Watermark, No API Key Required) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -612,5 +612,12 @@ if ($res) {
         }
     </script>
     <script src="mobile-nav.js?v=3" defer></script>
+    <footer class="bloodsync-footer">
+        <div class="bloodsync-footer-pill">
+            <span>Made with ?? by <strong>Vansh</strong></span>
+            <span>·</span>
+            <a href="https://github.com/Flick-Works" target="_blank" rel="noopener noreferrer">GitHub @Flick-Works</a>
+        </div>
+    </footer>
 </body>
 </html>
